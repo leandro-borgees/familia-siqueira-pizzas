@@ -75,3 +75,10 @@ Fotos tratadas (individualmente, comparação em `revisao/` (local, não publica
 
 ## Etapa 01 fotografica (15/12): aplicada
 11 fotos tratadas a partir dos originais (img/*.jpg e originais/), aprovadas pelo dono. Script e comparacoes em revisao/ (local, fora do git). Encerramento e capa do video principal nao alterados (escolha pendente). Precisam de foto nova: queijo-tomate-cereja (pizza crua), fatia-rucula-evento e forno (desfocadas).
+
+## Fase 05: cardápio oficial (15/12)
+Fonte: fotografia do cardápio impresso enviada pelo dono. 16 salgadas + 4 doces, 4 horas de atendimento, estrutura completa, massas e molhos 100% artesanais, pizzas assadas na hora. Os itens 4 e 5 antigos deste arquivo ficam resolvidos na parte de lista de sabores, duração e estrutura.
+- **Sabores com foto ligada:** Portuguesa, Rúcula com tomate seco, Banana.
+- **Fotos a confirmar antes de ligar ao sabor:** `margherita` (parece Marguerita), `pizza-abobrinha` (parece Abobrinha), `corte-mussarela` (parece Mussarela), `pizza-milho-creme` (metade parece Milho com Catupiry ou Milho com mussarela), `chocolate` (parece Brigadeiro).
+- **Saíram do cardápio público por não constarem na lista oficial:** "Queijo e tomate cereja" e "Chocolate". As fotos continuam no portfólio.
+- **Ainda sem confirmação:** ingredientes, mínimo de convidados, preço, bebidas, pagamento, deslocamento, reserva, personalização, restrições alimentares, se os 20 sabores valem para todo evento.

@@ -194,16 +194,16 @@
   lb.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !e.target.closest('video,button') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
   lb.addEventListener('touchend', e => { if (x0 === null || seq.length < 2) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) passo(dx < 0 ? 1 : -1); x0 = null; });
 
-  // seletor do cardápio
+  // cardápio: os links de categoria são âncoras; aqui só marcamos qual está à vista
   const seletor = document.getElementById('seletor');
   if (seletor) {
-    seletor.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      seletor.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-      document.querySelectorAll('[data-cat]').forEach(sec => { sec.hidden = b.dataset.c !== 'todos' && sec.id !== b.dataset.c; });
-    });
-    const h = location.hash.slice(1);
-    if (h === 'salgadas' || h === 'doces') seletor.querySelector(`[data-c="${h}"]`).click();
+    const links = [...seletor.querySelectorAll('a[data-c]')], doces = document.getElementById('doces');
+    const marcar = () => {
+      const fim = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+      const atual = fim || doces.getBoundingClientRect().top < innerHeight * .45 ? 'doces' : 'salgadas';
+      links.forEach(l => l.dataset.c === atual ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
+    };
+    addEventListener('scroll', marcar, { passive: true }); addEventListener('hashchange', marcar); marcar();
   }
 
   // ===== vídeo do hero + prévia de eventos: um único gerenciador (nunca dois vídeos ao mesmo tempo) =====
