@@ -72,3 +72,6 @@ Posters: quadros de maior nitidez com brilho adequado, 576×1024 WebP (~40 KB). 
 Fotos tratadas (individualmente, comparação em `revisao/` (local, não publicado)): pizza-abobrinha, pizza-milho-creme, pizza-tomate-presunto. Sem dar nome comercial aos sabores.
 **Fotos com enquadramento fechado (as 3):** reabrir o quadro exige nova foto; sugestão de refazer na proporção 4:5, vista de cima ou 45°, luz de janela, assadeira inteira visível. Prioridade alta para a de abobrinha.
 **Não alterado:** Hero (continua vídeo 02 aprovado pelo dono), encerramento (foto antiga do Hero, escolha do dono), Home (os novos não são destaque), fotos antigas (os originais existem em img/*.jpg; tratamento proposto na Etapa 01, aguardando aprovação). Brilho das antigas já é consistente (L 47–57); fora da curva: forno (L38, nitidez baixa) e margherita (saturação alta).
+
+## Etapa 01 fotografica (15/12): aplicada
+11 fotos tratadas a partir dos originais (img/*.jpg e originais/), aprovadas pelo dono. Script e comparacoes em revisao/ (local, fora do git). Encerramento e capa do video principal nao alterados (escolha pendente). Precisam de foto nova: queijo-tomate-cereja (pizza crua), fatia-rucula-evento e forno (desfocadas).
