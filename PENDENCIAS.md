@@ -1,0 +1,34 @@
+# Pendências de conteúdo (Família Siqueira Pizzas)
+
+O site não afirma nada que não esteja confirmado. Falta receber/confirmar:
+
+1. **Vídeos reais** (8–12 s: montagem, forno, corte, serviço). Hoje o hero usa foto. Para adicionar: coloque o .mp4 em `video/`, a capa em `img/web/` e acrescente um item em `data.js` (instruções no topo do arquivo). O carrossel, o visualizador e o filtro Fotos/Vídeos já suportam.
+2. **Fotos da equipe e do evento montado** (estrutura, convidados, mesa). As fotos atuais são de pizzas e de um integrante cortando; só a de pizza servida mostra um evento.
+3. **Foto real de Marcelo, Vick e Rita**. Hoje a seção da família é só texto.
+4. **Cardápio validado**: lista completa de sabores e ingredientes. "Tomate e manjericão" estava descrito com orégano; ficou "Tomate fatiado sobre mussarela". Confirmar também portuguesa e queijo com tomate cereja (descritos pela foto).
+5. **Condições**: o que está incluso, duração do serviço, mínimo de convidados, exigências do espaço (energia, área do forno).
+6. **Área atendida**: só "São Paulo (SP)". Confirmar bairros/regiões e se atende Grande SP.
+7. **Depoimento**: a frase do Instagram (agosto/2025) está sem nome. Pedir autorização e dados (nome, tipo de evento) ou trocar por avaliações autorizadas.
+8. **WhatsApp e Instagram**: mantidos (11) 99327-6865 e @familiasiqueirapizzas; confirmar.
+9. **Domínio**: ao definir, adicionar canonical, URLs absolutas em og:image, sitemap.xml e robots.txt.
+10. **Logo**: usamos um recorte da foto do avental (`img/web/logo-*.webp`). Enviar o arquivo original.
+11. **Analytics**: os eventos (clique_orcamento, abertura_galeria, visualizacao_video, clique_whatsapp) são enviados ao `dataLayer` se existir. Nenhum rastreador está instalado; só com IDs reais e consentimento.
+
+## Segunda rodada (15/12)
+- **FAQ** na home: só tem respostas que não dependem de dado novo (o que levam em termos gerais, "São Paulo (SP)", "valor/mínimo/duração combinados no orçamento", "formulário não reserva"). Quando a família confirmar estrutura inclusa, duração, mínimo e regiões, trocar as respostas em `index.html` (e em `tools` de geração, se usar).
+- **Vídeo do hero**: não existe vídeo real. O código já carrega `window.HERO` (ver `data.js`) com poster, só quando a conexão e as preferências permitem.
+- **Fotos do hero/fecho** são de 640–720 px; ficam nítidas até ~640 px. Para telas grandes, enviar originais.
+- **Foto de Marcelo, Vick e Rita** ainda não existe.
+- **Campos obrigatórios do formulário**: hoje só o nome. Confirmar com o responsável se data/convidados devem ser obrigatórios.
+- Capturas antes/depois em `docs/capturas/`.
+
+## Sprint 03 (Hero)
+- **Logo**: ainda é um recorte circular do emblema bordado no avental (foto real). Enviar o arquivo original da logo para trocar `img/web/logo-circ-*.webp`.
+- **Vídeo do hero**: sem arquivo real. Quando houver, configurar `window.HERO` em `data.js` (já com botão de pausar e fallback para a foto).
+- **Foto do hero**: `corte-mussarela` tem só 640 px de largura; foi ampliada com nitidez leve (`img/web/hero-d.webp`). Em telas muito grandes aparece um pouco suave; enviar o original em alta resolução.
+- Medição Lighthouse mobile (localhost, sem limitação de rede): Acessibilidade, Boas práticas e SEO = 100. Trace local: LCP ~0,4 s, CLS 0,00. **Não é medição de produção.**
+
+## Refinamento final do Hero (15/12)
+- Foto nova (`img/pizza-hero-original.jpg`, 1672×941, enviada pelo cliente) em AVIF e WebP (`img/web/hero-d-*`, `hero-m-*`). Original preservado; sem filtro de cor.
+- Cabeçalho flutuante (pílula) em todas as páginas; faixa verde com descrições curtas só no desktop.
+- Não testado: movimento reduzido reproduzido de fato, aparelho real, rede lenta, vídeo do hero (sem arquivo).
