@@ -915,3 +915,13 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .faq p a{color:var(--verde);text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.prato-foto img{transition:none}}
 @media(max-height:700px){.seletor{position:static}.cd-cat{scroll-margin-top:calc(var(--topo-h) + 8px)}}
+/* fotos de pizza que vieram da página de eventos */
+.cd-mais{display:contents}
+.cd-doces .cd-lista{order:1}.cd-doces .cd-segunda{order:2}
+@media(max-width:859px){.cd-mais .cd-foto:last-child{grid-column:1/-1}.cd-mais .cd-foto:last-child .prato-foto img,.cd-segunda .prato-foto img{aspect-ratio:16/10}}
+@media(min-width:860px){
+  .cd-mais{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+  .cd-mais .prato-foto img{aspect-ratio:1/1}
+  .cd-doces .cd-fotos{max-width:440px}
+  .cd-doces .cd-segunda .prato-foto img{aspect-ratio:16/10}
+}
