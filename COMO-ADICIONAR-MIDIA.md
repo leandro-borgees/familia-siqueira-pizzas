@@ -1,19 +1,33 @@
 # Como adicionar fotos e vídeos
 
-Tudo é controlado por `data.js`. Não é preciso mexer no HTML.
+Tudo fica em uma lista só, o arquivo `data.js`. A página inicial e a página de eventos leem dali.
 
 ## Foto
-1. Coloque o original em `img/` (ex.: `img/festa-joao.jpg`).
-2. Gere duas versões WebP em `img/web/`: `festa-joao-m.webp` (640 px de largura) e `festa-joao-l.webp` (1080 px).
-3. Em `data.js`, acrescente:
-   `{ tipo:'foto', arq:'festa-joao', titulo:'Aniversário do João', cat:'Eventos', alt:'Descrição da foto', destaque:true }`
+1. Gere duas versões em `img/web/`: `nome-m.webp` (menor, para o card) e `nome-l.webp` (maior, para o visualizador).
+2. Acrescente uma linha em `window.MIDIAS`:
+
+```js
+{ id:'pizza-calabresa', tipo:'foto', arq:'pizza-calabresa', w:960, h:1280, wm:640, cat:'pizzas', nivel:'B', ordem:18,
+  titulo:'Pizza de calabresa', desc:'Nossas pizzas', alt:'Pizza de calabresa com cebola' }
+```
+
+`w` e `h` são a largura e a altura do `-l.webp`; `wm` é a largura do `-m.webp`.
 
 ## Vídeo
-1. Exporte em MP4 (H.264, som AAC). Reels: vertical 1080x1920, no máximo ~15 MB. Horizontal: 1280x720.
-2. Salve em `video/` (ex.: `video/forno.mp4`) e uma capa em `img/web/forno-m.webp`.
-3. Em `data.js`:
-   `{ tipo:'video', src:'video/forno.mp4', poster:'img/web/forno-m.webp', titulo:'O forno a lenha', cat:'Nossa estrutura', alt:'Descrição', dur:'0:15', formato:'vertical', destaque:true }`
+1. Coloque o MP4 (com faststart) em `video/` e uma capa em `img/web/`.
+2. Acrescente:
 
-Campos: `destaque` (aparece na home; use até 3 vídeos), `ordem` (número menor aparece antes), `desc` (frase curta na legenda), `pos` (enquadramento da foto, ex. '50% 30%').
-O filtro Fotos/Vídeos aparece sozinho quando existirem os dois tipos. Vídeos só carregam quando alguém toca neles, nunca tocam sozinhos e não têm áudio automático.
-Depois de editar, publique (git push). Arquivos grandes: prefira até ~15 MB por vídeo no GitHub Pages.
+```js
+{ id:'evento-jardim', tipo:'video', src:'video/evento-jardim.mp4', poster:'img/web/evento-jardim-poster.webp',
+  w:576, h:1024, dur:'0:15', cat:'evento', nivel:'B', ordem:19,
+  titulo:'Rodízio no jardim', desc:'Atendimento', alt:'Equipe servindo pizzas em um jardim' }
+```
+
+`w` e `h` são o tamanho em que o vídeo aparece na tela (vídeo de celular em pé: largura menor que altura).
+
+## Campos
+- `cat`: `pizzas`, `preparo`, `estrutura` ou `evento` (lista em `window.CATEGORIAS`). O filtro de uma categoria só aparece quando ela tem 3 ou mais mídias.
+- `nivel`: `A` destaque, `B` complementar, `C` secundário.
+- `ordem`: posição na galeria, do menor para o maior.
+- `home`: de 1 a 5, coloca a mídia na página inicial (1 = a grande).
+- `publico:false`: tira da galeria sem apagar o arquivo.

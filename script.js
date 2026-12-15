@@ -18,7 +18,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // revelação ao rolar
-  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.fim-texto,.fim-foto,.faq-mestre,.carrossel-wrap');
+  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.fim-texto,.fim-foto,.faq-mestre,.vitrine');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .12 });
     rev.forEach(el => { el.classList.add('rev'); io.observe(el); });
@@ -76,113 +76,123 @@
 
   form.addEventListener('focusin', e => { if (e.target.matches('input,select')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); });
 
-  // mídias
-  const M = (window.MIDIAS || []).map((m, i) => ({ ...m, i })).sort((a, b) => (a.ordem ?? 1e3 + a.i) - (b.ordem ?? 1e3 + b.i)).map((m, i) => ({ ...m, i }));
-  const slide = m => {
-    const poster = m.tipo === 'video' ? m.poster : `img/web/${m.arq}-m.webp`;
-    const play = m.tipo === 'video' ? '<span class="play" aria-hidden="true"></span>' : '';
-    const pos = m.pos ? ` style="object-position:${m.pos}"` : '';
-    const acao = m.tipo === 'video' ? 'Assistir vídeo' : 'Ampliar foto';
-    const dur = m.tipo === 'video' && m.dur ? ` <i>· ${m.dur}</i>` : '';
-    const hz = m.formato === 'horizontal';
-    return `<button class="slide${hz ? ' hz' : ''}" type="button" data-i="${m.i}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${m.titulo} ${m.cat}${m.tipo === 'video' && m.dur ? ' · ' + m.dur : ''}"><img src="${poster}" alt="${m.alt}" width="${hz ? 1024 : 640}" height="${hz ? 576 : 853}" loading="lazy" decoding="async"${pos}>${play}<span class="slide-leg"><b>${m.titulo}</b> ${m.cat}${dur}</span></button>`;
+  // mídias (acervo em data.js)
+  const CAT = window.CATEGORIAS || {};
+  const M = (window.MIDIAS || []).filter(m => m.publico !== false).sort((a, b) => a.ordem - b.ordem);
+  const ehVideo = m => m.tipo === 'video';
+  const card = (m, sizes) => {
+    const v = ehVideo(m);
+    const img = v ? `src="${m.poster}"` : `src="img/web/${m.arq}-m.webp" srcset="img/web/${m.arq}-m.webp ${m.wm}w, img/web/${m.arq}-l.webp ${m.w}w" sizes="${sizes}"`;
+    return `<button class="slide ${v ? 'e-video' : 'e-foto'}${m.w > m.h ? ' hz' : ''}" type="button" data-id="${m.id}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${v ? 'Assistir ao vídeo' : 'Ampliar a foto'}: ${m.titulo}${v && m.dur ? ', ' + m.dur : ''}">`
+      + `<span class="slide-img"><img ${img} alt="${m.alt}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"${m.pos ? ` style="object-position:${m.pos}"` : ''}>${v ? '<span class="play" aria-hidden="true"></span>' + (m.dur ? `<span class="dur">${m.dur}</span>` : '') : ''}</span>`
+      + `<span class="slide-leg"><b>${m.titulo}</b><small>${m.desc}</small></span></button>`;
   };
   const semMidia = el => { el.innerHTML = '<p class="vazio">Em breve, mais registros dos nossos eventos. Veja agora no <a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">Instagram oficial</a>.</p>'; };
-  const limpaQuebradas = el => el.addEventListener('error', e => { if (e.target.tagName === 'IMG') { const sl = e.target.closest('.slide'); if (sl) sl.remove(); } }, true);
-  const car = document.getElementById('car-eventos');
-  if (car) {
-    const dest = M.filter(m => m.destaque);
-    if (!dest.length) { semMidia(car); document.querySelectorAll('.seta,#pontos').forEach(x => x.hidden = true); }
+  const limpaQuebradas = el => el.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.closest('.slide')?.remove(); }, true);
+
+  // página inicial: mídia principal + seleção
+  const vit = document.getElementById('vitrine');
+  const naHome = M.filter(m => m.home).sort((a, b) => a.home - b.home).slice(0, 5);
+  if (vit) {
+    if (!naHome.length) semMidia(vit);
     else {
-      car.innerHTML = dest.map(slide).join('');
-      limpaQuebradas(car);
-      const setas = document.querySelectorAll('.seta'), pontos = document.getElementById('pontos');
-      const slides = () => car.querySelectorAll('.slide');
-      const passo = () => { const s0 = slides()[0]; return s0 ? s0.getBoundingClientRect().width + 16 : 0; };
-      const desenha = () => { pontos.innerHTML = [...slides()].map(() => '<i></i>').join(''); pontos.hidden = slides().length < 2; };
+      vit.innerHTML = card(naHome[0], '(max-width:859px) 92vw, 340px') + `<div class="vit-resto" id="vit-resto">${naHome.slice(1).map(m => card(m, '(max-width:859px) 44vw, 370px')).join('')}</div>`;
+      limpaQuebradas(vit);
+      const car = document.getElementById('vit-resto'), pontos = document.getElementById('pontos');
+      pontos.innerHTML = naHome.slice(1).map(() => '<i></i>').join('');
       const atual = () => {
-        const n = slides().length, p = passo();
-        setas.forEach(s => s.hidden = n < 2);
-        if (n && p) {
-          const max = car.scrollWidth - car.clientWidth;
-          if (setas.length) { setas[0].disabled = car.scrollLeft < 8; setas[1].disabled = car.scrollLeft >= max - 8; }
-          const idx = max > 0 && car.scrollLeft >= max - 8 ? n - 1 : Math.round(car.scrollLeft / p);
-          pontos.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === idx));
-        }
+        const max = car.scrollWidth - car.clientWidth, n = pontos.children.length;
+        const idx = max > 0 ? Math.round(car.scrollLeft / max * (n - 1)) : 0;
+        [...pontos.children].forEach((d, k) => d.classList.toggle('on', k === idx));
       };
-      desenha();
-      setas.forEach(s => s.addEventListener('click', () => { const p = passo(); if (p) car.scrollBy({ left: Number(s.dataset.dir) * p * 2, behavior: 'smooth' }); }));
       car.addEventListener('scroll', atual, { passive: true }); atual();
-      car.addEventListener('keydown', e => { const p = passo(); if (!p) return; if (e.key === 'ArrowRight') car.scrollBy({ left: p, behavior: 'smooth' }); if (e.key === 'ArrowLeft') car.scrollBy({ left: -p, behavior: 'smooth' }); });
     }
   }
 
-  // galeria completa (carregamento progressivo)
+  // galeria completa com filtros
   const gal = document.getElementById('galeria');
   let lista = M, mostrados = 0;
-  const POR = 12;
+  const POR = 24;
   if (gal) {
-    const mais = document.getElementById('mais'), filtro = document.getElementById('filtro');
-    const temVideo = M.some(m => m.tipo === 'video');
-    if (temVideo && M.some(m => m.tipo === 'foto')) filtro.hidden = false;
-    if (!M.length) { semMidia(gal); filtro.hidden = true; document.getElementById('mais').hidden = true; } else {
-    const render = reset => {
-      if (reset) { gal.innerHTML = ''; mostrados = 0; }
-      const prox = lista.slice(mostrados, mostrados + POR);
-      gal.insertAdjacentHTML('beforeend', prox.map(slide).join(''));
-      mostrados += prox.length;
-      mais.hidden = mostrados >= lista.length;
-    };
-    mais.addEventListener('click', () => render(false));
-    filtro.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      filtro.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-      lista = b.dataset.f === 'todos' ? M : M.filter(m => m.tipo === b.dataset.f);
+    const mais = document.getElementById('mais'), filtro = document.getElementById('filtro'), conta = document.getElementById('conta');
+    if (!M.length) { semMidia(gal); } else {
+      const opcoes = [['todos', 'Todos', () => true], ['foto', 'Fotos', m => !ehVideo(m)], ['video', 'Vídeos', ehVideo],
+        ...Object.entries(CAT).map(([k, nome]) => [k, nome, m => m.cat === k]).filter(o => M.filter(o[2]).length >= 3)]
+        .filter(o => M.some(o[2]));
+      filtro.innerHTML = opcoes.map(([k, nome], n) => `<button type="button" data-f="${k}" aria-pressed="${!n}"${n ? '' : ' class="on"'}>${nome}</button>`).join('');
+      filtro.hidden = opcoes.length < 2;
+      const render = reset => {
+        if (reset) { gal.innerHTML = ''; mostrados = 0; }
+        const prox = lista.slice(mostrados, mostrados + POR);
+        gal.insertAdjacentHTML('beforeend', prox.map(m => card(m, '(max-width:679px) 47vw, (max-width:1023px) 31vw, 270px')).join(''));
+        [...gal.children].slice(mostrados).forEach((el, k) => { el.style.setProperty('--n', Math.min(k, 8)); if (!mostrados && k < 3) el.querySelector('img').loading = 'eager'; });
+        mostrados += prox.length;
+        mais.hidden = mostrados >= lista.length;
+        conta.textContent = lista.length + (lista.length === 1 ? ' registro' : ' registros');
+      };
+      mais.addEventListener('click', () => render(false));
+      filtro.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        filtro.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+        const op = opcoes.find(o => o[0] === b.dataset.f);
+        lista = M.filter(op[2]);
+        gal.classList.toggle('todos', op[0] === 'todos');
+        gal.classList.add('anima');
+        render(true);
+        track('portfolio_filtro', { filtro: op[0] });
+      });
       render(true);
-    });
-    render(true);
-    limpaQuebradas(gal);
+      limpaQuebradas(gal);
     }
   }
 
-  // visualizador
-  const lb = document.getElementById('lb'), box = document.getElementById('lb-midia'), leg = document.getElementById('lb-leg');
+  // visualizador (fotos e vídeos; também usado pelo cardápio)
+  const lb = document.getElementById('lb'), box = document.getElementById('lb-midia'), leg = document.getElementById('lb-leg'), posEl = document.getElementById('lb-pos');
   let seq = [], pos = 0;
   const mostrar = () => {
     const m = seq[pos];
     box.querySelectorAll('video').forEach(v => v.pause());
-    if (m.tipo === 'video') {
-      lb.classList.toggle('lb-vert', m.formato === 'vertical');
-      box.innerHTML = `<video controls playsinline preload="metadata" poster="${m.poster}" aria-label="${m.alt || m.titulo}" src="${m.src}"></video>`;
-      track('visualizacao_video', { titulo: m.titulo });
+    box.textContent = '';
+    let el;
+    if (ehVideo(m)) {
+      el = document.createElement('video');
+      Object.assign(el, { controls: true, playsInline: true, preload: 'none', poster: m.poster, src: m.src });
+      el.setAttribute('playsinline', ''); el.setAttribute('aria-label', m.alt || m.titulo);
+      el.style.aspectRatio = m.w + '/' + m.h; el.style.setProperty('--ar', m.w / m.h);
+      el.addEventListener('play', () => track('portfolio_video_reproducao', { id: m.id }), { once: true });
     } else {
-      lb.classList.remove('lb-vert');
-      box.innerHTML = `<img src="img/web/${m.arq}-l.webp" alt="${m.alt}">`;
+      el = document.createElement('img');
+      el.src = `img/web/${m.arq}-l.webp`; el.alt = m.alt;
+      if (m.w) { el.width = m.w; el.height = m.h; }
+      track('portfolio_foto', { id: m.id || m.arq });
     }
-    leg.textContent = m.titulo + ' · ' + m.cat + (m.desc ? ' — ' + m.desc : '');
+    box.append(el);
+    leg.textContent = m.titulo + (m.desc ? ' · ' + m.desc : '');
+    posEl.textContent = (pos + 1) + ' / ' + seq.length;
     lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = seq.length < 2;
   };
-  const passo = d => { pos = (pos + d + seq.length) % seq.length; mostrar(); };
+  const passo = d => { pos = (pos + d + seq.length) % seq.length; mostrar(); track('portfolio_navegacao'); };
   document.addEventListener('click', e => {
     const pf = e.target.closest('.prato-foto');
     if (pf) {
-      seq = [...document.querySelectorAll('.prato-foto')].filter(b => !b.closest('[data-cat]').hidden).map((b, k) => ({ tipo: 'foto', arq: b.dataset.arq, titulo: b.dataset.titulo, cat: b.dataset.categoria, alt: b.querySelector('img').alt, k, el: b }));
-      pos = seq.findIndex(m => m.el === pf); if (pos < 0) return; mostrar(); abrir(lb); track('abertura_galeria'); return;
+      seq = [...document.querySelectorAll('.prato-foto')].filter(b => !b.closest('[data-cat]').hidden).map(b => ({ tipo: 'foto', arq: b.dataset.arq, titulo: b.dataset.titulo, desc: b.dataset.categoria, alt: b.querySelector('img').alt, el: b }));
+      pos = seq.findIndex(m => m.el === pf); if (pos < 0) return; mostrar(); abrir(lb); return;
     }
     const s = e.target.closest('.slide'); if (!s) return;
-    seq = s.closest('#galeria') ? lista : M.filter(m => m.destaque);
-    pos = seq.findIndex(m => m.i === Number(s.dataset.i));
+    seq = s.closest('#galeria') ? lista : naHome;
+    pos = seq.findIndex(m => m.id === s.dataset.id);
     if (pos < 0) return;
-    mostrar(); abrir(lb); track('abertura_galeria');
+    s.focus({ preventScroll: true });
+    mostrar(); abrir(lb);
   });
   lb.querySelector('.lb-prev').addEventListener('click', () => passo(-1));
   lb.querySelector('.lb-next').addEventListener('click', () => passo(1));
-  lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });
-  lb.addEventListener('close', () => { box.innerHTML = ''; });
-  // gesto de deslizar no visualizador
-  let x0 = null;
-  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) passo(dx < 0 ? 1 : -1); x0 = null; });
+  lb.addEventListener('keydown', e => { if (seq.length < 2 || e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });
+  lb.addEventListener('close', () => { box.textContent = ''; });
+  // gesto de deslizar: só horizontal e fora do vídeo, para não disputar com os controles
+  let x0 = null, y0 = 0;
+  lb.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !e.target.closest('video,button') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (x0 === null || seq.length < 2) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) passo(dx < 0 ? 1 : -1); x0 = null; });
 
   // seletor do cardápio
   const seletor = document.getElementById('seletor');
@@ -239,7 +249,7 @@
   }
 
   // prévia silenciosa do card de vídeo em Nossos eventos (só com o Hero fora da tela)
-  const cardPrev = document.querySelector('#car-eventos .slide[data-preview]');
+  const cardPrev = document.querySelector('#vitrine .slide[data-preview]');
   if (cardPrev && !lento() && !reduz.matches && 'IntersectionObserver' in window) {
     const pv = document.createElement('video');
     pv.className = 'slide-prev'; pv.muted = true; pv.defaultMuted = true; pv.loop = true; pv.playsInline = true; pv.preload = 'none'; pv.setAttribute('aria-hidden', 'true'); pv.tabIndex = -1;
@@ -250,7 +260,7 @@
     pv.addEventListener('error', () => { pv.remove(); Q.prev = null; });
     new IntersectionObserver(es => {
       Q.prevVis = es[0].isIntersecting;
-      if (Q.prevVis && !pronto) { pronto = true; pv.src = cardPrev.dataset.preview; pv.preload = 'auto'; cardPrev.prepend(pv); Q.prev = pv; }
+      if (Q.prevVis && !pronto) { pronto = true; pv.src = cardPrev.dataset.preview; pv.preload = 'auto'; cardPrev.querySelector('.slide-img img').after(pv); Q.prev = pv; }
       sync();
     }, { threshold: .55 }).observe(cardPrev);
   }

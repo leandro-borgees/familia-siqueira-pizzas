@@ -114,10 +114,9 @@
   </div>
 </dialog>
 <dialog class="modal modal-lb" id="lb" aria-label="Visualizador de mídia">
-  <button class="fechar fechar-lb" type="button" data-fechar aria-label="Fechar visualizador">×</button>
-  <button class="lb-nav lb-prev" type="button" aria-label="Anterior">‹</button>
-  <figure class="lb-fig"><div class="lb-midia" id="lb-midia"></div><figcaption id="lb-leg"></figcaption></figure>
-  <button class="lb-nav lb-next" type="button" aria-label="Próxima">›</button>
+  <div class="lb-topo"><span class="lb-pos" id="lb-pos" aria-live="polite"></span><button class="lb-btn lb-fechar" type="button" data-fechar aria-label="Fechar visualizador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lb-midia" id="lb-midia"></div>
+  <div class="lb-base"><button class="lb-btn lb-prev" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="lb-leg"></p><button class="lb-btn lb-next" type="button" aria-label="Próxima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </dialog>
 <script src="data.js"></script>
 <script src="script.js"></script>
