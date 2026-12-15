@@ -745,3 +745,5 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 }
 @media(prefers-reduced-motion:reduce){.hero-midia .hero-video,.hero-midia picture,.slide .slide-prev{transition:none}}
 .slide-leg{z-index:2}
+.fecho-bg{object-position:50% 50%}
+@media(max-width:859px){.fecho-bg{object-position:60% 50%;opacity:.7}}
