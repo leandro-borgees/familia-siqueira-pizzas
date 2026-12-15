@@ -770,8 +770,8 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .fim-grade{position:static}
 .fim-foto{position:absolute;z-index:-1;inset:0 0 0 auto;width:64%;margin:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48%);mask-image:linear-gradient(90deg,transparent,#000 48%)}
 .fim-foto picture{display:contents}
-.fim-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.fim-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,23,19,.5),rgba(23,23,19,.12) 60%);pointer-events:none}
+.fim-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 58%}
+.fim-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,23,19,.3),transparent 55%);pointer-events:none}
 .js .fim .rev .fim-orn path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 750ms var(--ease) 200ms}
 .js .fim .rev.vis .fim-orn path{stroke-dashoffset:0}
 .js .fim-texto.rev{opacity:1;transform:none}
@@ -803,7 +803,7 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
   .fim .fim-desc{font-size:1rem}
   .fim-grade{grid-template-columns:minmax(0,1fr)}
   .fim-foto{inset:0;width:auto;-webkit-mask-image:none;mask-image:none}
-  .fim-foto::after{background:linear-gradient(180deg,rgba(23,23,19,.84),rgba(23,23,19,.7) 55%,rgba(23,23,19,.84))}
+  .fim-foto::after{background:linear-gradient(180deg,rgba(23,23,19,.74),rgba(23,23,19,.56) 55%,rgba(23,23,19,.74))}
   .fim-texto{text-align:center}
   .fim-orn,.fim .fim-desc{margin-inline:auto}
   .fim-orn{width:7rem;margin-bottom:.6rem}
