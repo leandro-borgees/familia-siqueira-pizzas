@@ -82,3 +82,10 @@ Fonte: fotografia do cardápio impresso enviada pelo dono. 16 salgadas + 4 doces
 - **Fotos a confirmar antes de ligar ao sabor:** `margherita` (parece Marguerita), `pizza-abobrinha` (parece Abobrinha), `corte-mussarela` (parece Mussarela), `pizza-milho-creme` (metade parece Milho com Catupiry ou Milho com mussarela), `chocolate` (parece Brigadeiro).
 - **Saíram do cardápio público por não constarem na lista oficial:** "Queijo e tomate cereja" e "Chocolate". As fotos continuam no portfólio.
 - **Ainda sem confirmação:** ingredientes, mínimo de convidados, preço, bebidas, pagamento, deslocamento, reserva, personalização, restrições alimentares, se os 20 sabores valem para todo evento.
+
+## Fase 06 — formulário de orçamento
+- Um único formulário nas 3 páginas (gerado de `DIALOGS`), lógica em `script.js`, estilos no bloco "orçamento (Fase 06)" do `style.css`.
+- Obrigatórios: nome, ocasião, cidade ou bairro, e data ou "Ainda não defini a data". Opcionais: convidados (vazio vira "a definir"), ocasião de "Outro evento", informações adicionais.
+- Rascunho: `sessionStorage`, chave `siqueira:orcamento` (campos do formulário). Serve para não perder o preenchimento ao fechar ou trocar de página; dura até a aba ser fechada. Nada em cookie ou localStorage. Data que já passou não é restaurada.
+- Analytics: eventos vão só para o `dataLayer` (nenhuma ferramenta está configurada), sem dados digitados.
+- Não testado em aparelho real: teclado virtual e seletor de data de iPhone/Android, abertura do app do WhatsApp.

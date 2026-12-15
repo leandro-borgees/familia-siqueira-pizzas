@@ -174,38 +174,54 @@
   <a href="cardapio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9L12 21 3 12a9 9 0 0 1 9-9z"/><circle cx="10" cy="10" r="1.3"/><circle cx="14.5" cy="13" r="1.3"/></svg><span>Cardápio</span></a>
   <button type="button" class="aba-cta" data-open-orc data-origem="barra_inferior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Orçamento</span></button>
 </nav>
-<dialog class="modal modal-orc" id="orc" aria-labelledby="orc-t">
-  <div class="orc-grade">
-    <aside class="orc-lado" aria-hidden="false">
-      <img class="orc-foto" src="img/web/corte-mussarela-m.webp" alt="" width="596" height="1081" loading="lazy" decoding="async">
-      <div class="orc-lado-in">
-        <img class="orc-logo" src="img/web/logo-circ-112.webp" alt="" width="56" height="56">
-        <svg class="ramo orc-ramo" width="46" height="33" aria-hidden="true"><use href="#ramo"/></svg>
-        <p class="orc-eyebrow">Família Siqueira Pizzas</p>
-        <h2 class="orc-tit">Vamos celebrar <em>juntos?</em></h2>
-        <p class="orc-desc">Uma experiência personalizada para o seu evento.</p>
-        <ul class="orc-bens"><li>Atendimento no local por 4 horas</li><li>Levamos toda a estrutura necessária</li><li>Massas e molhos 100% artesanais</li></ul>
+<dialog class="modal oc" id="orc" aria-labelledby="orc-t">
+  <div class="oc-grade">
+    <aside class="oc-lado">
+      <img class="oc-foto" src="img/web/experiencia-poster.webp" alt="" loading="lazy" decoding="async">
+      <div class="oc-lado-in">
+        <img class="oc-logo" src="img/web/logo-circ-112.webp" alt="" width="56" height="56" loading="lazy">
+        <p class="oc-marca">Família Siqueira Pizzas</p>
+        <p class="oc-tit">Sua próxima celebração <em>começa aqui.</em></p>
+        <p class="oc-desc">Conte um pouco sobre seu evento e vamos conversar sobre uma experiência especial para seus convidados.</p>
+        <ul class="oc-bens"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2"/></svg><span>4 horas de atendimento</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5c5-3 11-3 16 0L12 21zM5.2 8.8c4.4-2.3 9.2-2.3 13.6 0M10 12h.01M14 12.5h.01M12 16h.01"/></svg><span>20 sabores no cardápio</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-9 5-14 15-14c0 10-5 15-14 14zM5 19l9-9"/></svg><span>Massas e molhos artesanais</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17zM8.5 12.2l2.4 2.4 4.6-5"/></svg><span>Estrutura completa</span></li></ul>
       </div>
     </aside>
-    <form id="form-orc" method="dialog" novalidate>
-      <div class="modal-topo"><div><h2 id="orc-t">Conte sobre seu evento</h2><p class="muted orc-sub">Preencha os dados abaixo e converse com nossa equipe pelo WhatsApp.</p><p class="orc-fatos">4 horas de atendimento · Estrutura completa · Massas e molhos artesanais</p></div><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
-      <div class="orc-campos">
-        <div class="campo campo-nome"><label for="f-nome">Como podemos chamar você?</label><input id="f-nome" name="nome" autocomplete="given-name" placeholder="Seu nome" required aria-describedby="e-nome"><span class="erro" id="e-nome" role="alert"></span></div>
-        <fieldset class="campo campo-tipo"><legend>Tipo de evento</legend>
-          <div class="chips" role="radiogroup" aria-label="Tipo de evento">
-            <label class="chip"><input type="radio" name="tipo" value="Aniversário"><span>Aniversário</span></label>
-            <label class="chip"><input type="radio" name="tipo" value="Casamento"><span>Casamento</span></label>
-            <label class="chip"><input type="radio" name="tipo" value="Confraternização"><span>Confraternização</span></label>
-            <label class="chip"><input type="radio" name="tipo" value="Evento de igreja ou comunidade"><span>Igreja ou comunidade</span></label>
-            <label class="chip"><input type="radio" name="tipo" value="Outro"><span>Outro</span></label>
-          </div></fieldset>
-        <div class="campo campo-data"><label for="f-data">Data prevista</label><input id="f-data" name="data" type="date" aria-describedby="e-data"><label class="check"><input type="checkbox" id="f-adefinir"> Ainda não defini a data</label><span class="erro" id="e-data" role="alert"></span></div>
-        <div class="campo campo-conv"><label for="f-conv">Quantidade de convidados</label><input id="f-conv" name="conv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ex.: 40" aria-describedby="e-conv"><div class="atalhos" aria-label="Atalhos de quantidade"><button type="button" data-conv="30">30</button><button type="button" data-conv="50">50</button><button type="button" data-conv="80">80</button><button type="button" data-conv="100">100</button></div><span class="erro" id="e-conv" role="alert"></span></div>
-        <div class="campo campo-local"><label for="f-local">Onde será seu evento?</label><input id="f-local" name="local" autocomplete="address-level2" placeholder="Bairro ou cidade"></div>
+    <div class="oc-corpo">
+      <button class="oc-fechar" type="button" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="oc-faixa">
+        <p class="oc-marca">Família Siqueira Pizzas</p>
+        <p class="oc-tit">Sua próxima celebração <em>começa aqui.</em></p>
+        <p class="oc-desc">Conte um pouco sobre seu evento e vamos conversar sobre uma experiência especial para seus convidados.</p>
+        <ul class="oc-bens"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2"/></svg><span>4 horas de atendimento</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5c5-3 11-3 16 0L12 21zM5.2 8.8c4.4-2.3 9.2-2.3 13.6 0M10 12h.01M14 12.5h.01M12 16h.01"/></svg><span>20 sabores no cardápio</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-9 5-14 15-14c0 10-5 15-14 14zM5 19l9-9"/></svg><span>Massas e molhos artesanais</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17zM8.5 12.2l2.4 2.4 4.6-5"/></svg><span>Estrutura completa</span></li></ul>
       </div>
-      <div class="modal-acoes"><button class="btn btn-wa" type="submit"><svg class="ic-wa" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 14.96l-.3-.19-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.5.07-.76.35-.26.28-1 .98-1 2.4s1.03 2.78 1.17 2.97c.14.2 2 3.2 4.95 4.36 2.45.96 2.95.77 3.48.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.27.17-1.39-.07-.12-.26-.2-.55-.34-.29-.14-1.7-.84-1.96-.94-.27-.1-.46-.14-.65.14-.2.29-.75.94-.92 1.13-.17.2-.34.22-.63.07-.29-.14-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.59.13-.13.29-.34.43-.51.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.15-.65-1.57-.9-2.15-.23-.56-.47-.48-.65-.49h-.55Z"/></svg><span>Solicitar orçamento pelo WhatsApp</span></button></div>
-      <div class="orc-rodape"><p class="muted peq">Você será direcionado ao WhatsApp para conversar com nossa equipe. É um pedido de orçamento, não uma reserva confirmada.</p><a class="link-wa" data-wa="Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de um orçamento." data-origem="orcamento_direto" href="https://wa.me/5511993276865" target="_blank" rel="noopener">Prefiro falar direto no WhatsApp</a></div>
-    </form>
+      <form id="form-orc" novalidate>
+        <div id="oc-campos">
+          <h2 id="orc-t" tabindex="-1">Conte sobre seu evento</h2>
+          <p class="oc-sub">São poucos campos. O resto a gente combina na conversa.</p>
+          <p class="oc-aviso" id="oc-aviso" role="alert"></p>
+          <div class="oc-campo"><label for="f-nome">Seu nome</label><input id="f-nome" name="nome" autocomplete="given-name" autocapitalize="words" placeholder="Como podemos chamar você?" required aria-describedby="e-nome"><span class="oc-erro" id="e-nome"></span></div>
+          <fieldset class="oc-campo" id="f-tipo"><legend>Qual será a ocasião?</legend>
+            <div class="oc-ops"><label class="oc-op"><input type="radio" name="tipo" value="Aniversário" aria-describedby="e-tipo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h16M5.5 20v-7.5h13V20M5.5 15.5c2.2 1.6 4.3 1.6 6.5 0 2.2 1.6 4.3 1.6 6.5 0M12 12.5V8M12 5.5v.01"/></svg><span>Aniversário</span></label><label class="oc-op"><input type="radio" name="tipo" value="Casamento" aria-describedby="e-tipo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.5C5 15 3.5 11.5 4.3 8.6C5.2 5.4 9.8 4.6 12 8c2.2-3.400 6.800-2.600 7.700.600.800 2.900-.700 6.400-7.700 10.900z"/></svg><span>Casamento</span></label><label class="oc-op"><input type="radio" name="tipo" value="Confraternização" aria-describedby="e-tipo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3.5 19.5c.4-6.5 10.6-6.5 11 0M16 5a3 3 0 0 1 0 6M17 14.3c2.2.5 3.4 2.2 3.5 5.2"/></svg><span>Confraternização</span></label><label class="oc-op"><input type="radio" name="tipo" value="Evento de igreja ou comunidade" aria-describedby="e-tipo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v5M9.8 5h4.4M5 20.5V12l7-4 7 4v8.500M3.500 20.500h17M10 20.500v-4a2 2 0 0 1 4 0v4"/></svg><span>Igreja ou comunidade</span></label><label class="oc-op"><input type="radio" name="tipo" value="Outro" aria-describedby="e-tipo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14v14H5zM5 10h14M9 3.5V8M15 3.5V8M12 13v4M10 15h4"/></svg><span>Outro evento</span></label></div>
+            <div class="oc-mais" id="oc-outro"><div><label for="f-outro">Qual ocasião? <small>(opcional)</small></label><input id="f-outro" name="outro" placeholder="Ex.: chá de bebê, formatura"></div></div>
+            <span class="oc-erro" id="e-tipo"></span></fieldset>
+          <div class="oc-dupla">
+            <div class="oc-campo"><label for="f-data">Data desejada</label><input id="f-data" name="data" type="date" aria-describedby="e-data"><label class="oc-check"><input type="checkbox" id="f-adefinir" name="adefinir"><span>Ainda não defini a data</span></label><span class="oc-erro" id="e-data"></span></div>
+            <div class="oc-campo"><label for="f-conv">Convidados <small>(opcional)</small></label><input id="f-conv" name="conv" inputmode="numeric" autocomplete="off" placeholder="Quantidade estimada" aria-describedby="e-conv"><div class="oc-atalhos" role="group" aria-label="Sugestões de quantidade"><button type="button" data-conv="30" aria-pressed="false">30</button><button type="button" data-conv="50" aria-pressed="false">50</button><button type="button" data-conv="80" aria-pressed="false">80</button><button type="button" data-conv="100" aria-pressed="false">100</button></div><span class="oc-erro" id="e-conv"></span></div>
+          </div>
+          <div class="oc-campo"><label for="f-local">Onde será o evento?</label><input id="f-local" name="local" placeholder="Cidade ou bairro" required aria-describedby="e-local"><span class="oc-erro" id="e-local"></span></div>
+          <details class="oc-extra"><summary>Quer acrescentar alguma informação?</summary><label class="oc-so-leitor" for="f-obs">Informações adicionais (opcional)</label><textarea id="f-obs" name="obs" rows="3" placeholder="Preferências, detalhes do local, dúvidas…"></textarea></details>
+          <button class="oc-enviar" type="submit"><svg class="oc-wa" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 14.96l-.3-.19-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.5.07-.76.35-.26.28-1 .98-1 2.4s1.03 2.78 1.17 2.97c.14.2 2 3.2 4.95 4.36 2.45.96 2.95.77 3.48.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.27.17-1.39-.07-.12-.26-.2-.55-.34-.29-.14-1.7-.84-1.96-.94-.27-.1-.46-.14-.65.14-.2.29-.75.94-.92 1.13-.17.2-.34.22-.63.07-.29-.14-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.59.13-.13.29-.34.43-.51.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.15-.65-1.57-.9-2.15-.23-.56-.47-.48-.65-.49h-.55Z"/></svg><span>Solicitar orçamento pelo WhatsApp</span></button>
+          <p class="oc-nota">Você continua o atendimento com nossa equipe, sem compromisso. Seus dados servem só para montar a mensagem.</p>
+          <a class="oc-direto" data-wa="Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de um orçamento." data-origem="orcamento_direto" href="https://wa.me/5511993276865" target="_blank" rel="noopener">Prefiro falar diretamente pelo WhatsApp</a>
+        </div>
+        <div class="oc-fim" id="oc-fim" hidden>
+          <h2 tabindex="-1">Continue seu atendimento pelo WhatsApp.</h2>
+          <p>Deixamos a mensagem pronta. É só conferir e tocar em enviar na conversa.</p>
+          <a class="oc-enviar" id="oc-link" href="https://wa.me/5511993276865" target="_blank" rel="noopener"><svg class="oc-wa" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 14.96l-.3-.19-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.5.07-.76.35-.26.28-1 .98-1 2.4s1.03 2.78 1.17 2.97c.14.2 2 3.2 4.95 4.36 2.45.96 2.95.77 3.48.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.27.17-1.39-.07-.12-.26-.2-.55-.34-.29-.14-1.7-.84-1.96-.94-.27-.1-.46-.14-.65.14-.2.29-.75.94-.92 1.13-.17.2-.34.22-.63.07-.29-.14-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.59.13-.13.29-.34.43-.51.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.15-.65-1.57-.9-2.15-.23-.56-.47-.48-.65-.49h-.55Z"/></svg><span>O WhatsApp não abriu? Toque aqui</span></a>
+          <button class="oc-voltar" type="button" id="oc-voltar">Voltar e editar os dados</button>
+        </div>
+      </form>
+    </div>
   </div>
 </dialog>
 <dialog class="modal modal-lb" id="lb" aria-label="Visualizador de mídia">

@@ -30,51 +30,106 @@
   const abrir = d => { if (!d.open) { acionador = document.activeElement; d.showModal(); travar(true); window.__sincVideos && window.__sincVideos(); } };
   document.querySelectorAll('dialog').forEach(d => {
     d.addEventListener('close', () => { travar(false); d.querySelectorAll('video').forEach(v => v.pause()); if (acionador && document.contains(acionador)) acionador.focus({ preventScroll: true }); });
-    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    let noFundo = false;
+    d.addEventListener('pointerdown', e => { noFundo = e.target === d; });
+    d.addEventListener('click', e => { if (e.target === d && noFundo && d.id !== 'orc') d.close(); noFundo = false; });
     d.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => d.close()));
   });
 
-  // orçamento
+  // orçamento (um único formulário, igual em todas as páginas)
   const orc = document.getElementById('orc');
   const form = document.getElementById('form-orc');
-  const dataEl = form.querySelector('#f-data'), adef = form.querySelector('#f-adefinir');
-  const hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
-  dataEl.min = hoje.toISOString().slice(0, 10);
-  adef.addEventListener('change', () => { dataEl.disabled = adef.checked; if (adef.checked) { dataEl.value = ''; setErro(dataEl, ''); } });
-  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => { const o = b.dataset.origem || 'pagina'; track('clique_orcamento', { origem: o }); track('abertura_formulario', { origem: o }); abrir(orc); }));
-  form.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => { form.conv.value = b.dataset.conv; setErro(form.conv, ''); form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x === b)); }));
-  form.conv.addEventListener('input', () => form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x.dataset.conv === form.conv.value.trim())));
-  let tocou = false; form.addEventListener('input', () => { if (!tocou) { tocou = true; track('interacao_formulario'); } }, { once: false });
+  const $f = id => document.getElementById(id);
+  const nomeEl = $f('f-nome'), dataEl = $f('f-data'), adef = $f('f-adefinir'), convEl = $f('f-conv'), localEl = $f('f-local'), outroEl = $f('f-outro'), obsEl = $f('f-obs');
+  const radios = [...form.querySelectorAll('input[name=tipo]')];
+  const tipoAtual = () => (radios.find(r => r.checked) || {}).value || '';
+  const hojeLocal = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  // rascunho só na aba atual (sessionStorage): some quando a aba é fechada; nunca vai para analytics
+  const RASC = 'siqueira:orcamento';
+  const salvar = () => { try { sessionStorage.setItem(RASC, JSON.stringify({ nome: nomeEl.value, tipo: tipoAtual(), outro: outroEl.value, data: dataEl.value, adef: adef.checked, conv: convEl.value, local: localEl.value, obs: obsEl.value })); } catch (e) {} };
+  const refletir = () => {
+    dataEl.disabled = adef.checked;
+    $f('oc-outro').classList.toggle('on', tipoAtual() === 'Outro');
+    outroEl.tabIndex = tipoAtual() === 'Outro' ? 0 : -1;
+    form.querySelectorAll('[data-conv]').forEach(x => x.setAttribute('aria-pressed', x.dataset.conv === convEl.value.trim()));
+  };
+  const restaurar = () => {
+    let s = null; try { s = JSON.parse(sessionStorage.getItem(RASC)); } catch (e) {}
+    if (s) {
+      nomeEl.value = s.nome || ''; outroEl.value = s.outro || ''; convEl.value = s.conv || ''; localEl.value = s.local || ''; obsEl.value = s.obs || '';
+      adef.checked = !!s.adef; dataEl.value = !s.adef && s.data >= hojeLocal() ? s.data : '';
+      radios.forEach(r => r.checked = r.value === s.tipo);
+    }
+    refletir();
+  };
+  const regras = {
+    nome: () => nomeEl.value.trim() ? '' : 'Informe seu nome para continuarmos.',
+    tipo: () => tipoAtual() ? '' : 'Selecione o tipo de evento.',
+    data: () => adef.checked || (/^\d{4}-\d{2}-\d{2}$/.test(dataEl.value) && dataEl.value >= hojeLocal()) ? '' : dataEl.value && dataEl.value < hojeLocal() ? 'Essa data já passou. Escolha a partir de hoje.' : 'Informe uma data ou indique que ainda não definiu.',
+    conv: () => { const v = convEl.value.trim(); return !v || /^0*[1-9]\d*$/.test(v) ? '' : 'Informe uma quantidade válida de convidados.'; },
+    local: () => localEl.value.trim() ? '' : 'Conte em qual cidade ou bairro será o evento.'
+  };
+  const alvo = { nome: nomeEl, tipo: radios[0], data: dataEl, conv: convEl, local: localEl };
+  const setErro = (k, msg) => {
+    $f('e-' + k).textContent = msg;
+    (k === 'tipo' ? radios : [alvo[k]]).forEach(e => e.setAttribute('aria-invalid', !!msg));
+    $f('e-' + k).closest('.oc-campo').classList.toggle('tem-erro', !!msg);
+  };
+  const revalidar = () => {
+    Object.keys(regras).forEach(k => { if ($f('e-' + k).textContent) setErro(k, regras[k]()); });
+    if (!form.querySelector('.tem-erro')) $f('oc-aviso').textContent = '';
+  };
+  const telaOrc = fim => { $f('oc-campos').hidden = fim; $f('oc-fim').hidden = !fim; };
+  restaurar();
+  let tocou = false;
+  const mudou = () => {
+    if (!tocou) { tocou = true; track('inicio_preenchimento_orcamento'); }
+    refletir(); revalidar(); salvar();
+  };
+  form.addEventListener('input', mudou);
+  form.addEventListener('change', e => { if (e.target === adef && adef.checked) dataEl.value = ''; mudou(); });
+  form.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => { convEl.value = b.dataset.conv; mudou(); }));
+  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => {
+    const o = b.dataset.origem || 'pagina';
+    track('clique_orcamento', { origem: o }); track('abertura_formulario', { origem: o });
+    dataEl.min = hojeLocal(); telaOrc(false); abrir(orc);
+    $f('orc-t').focus({ preventScroll: true });
+    orc.scrollTop = 0; orc.querySelector('.oc-corpo').scrollTop = 0;
+  }));
+  orc.addEventListener('close', () => track('fechamento_formulario'));
+  form.querySelector('[data-wa]').addEventListener('click', () => track('contato_direto_whatsapp'));
+  $f('oc-voltar').addEventListener('click', () => { telaOrc(false); nomeEl.focus(); });
   document.querySelectorAll('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track, a.dataset.origem ? { origem: a.dataset.origem } : {})));
-  const setErro = (el, msg) => { const e = document.getElementById('e-' + el.id.replace('f-', '').replace('conv', 'conv')); if (e) e.textContent = msg; el.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   form.addEventListener('submit', ev => {
     ev.preventDefault();
-    const nome = form.nome.value.trim(), conv = form.conv.value.trim(), data = dataEl.value, local = form.local.value.trim(), tipo = (form.querySelector('input[name=tipo]:checked') || {}).value || '';
-    let ok = true;
-    setErro(form.nome, ''); setErro(dataEl, ''); setErro(form.conv, '');
-    if (nome.length < 2) { setErro(form.nome, 'Informe seu nome.'); ok = false; }
-    if (!adef.checked && data) {
-      if (isNaN(Date.parse(data))) { setErro(dataEl, 'Data inválida.'); ok = false; }
-      else if (data < dataEl.min) { setErro(dataEl, 'Escolha uma data a partir de hoje.'); ok = false; }
+    track('tentativa_envio_orcamento');
+    const ruins = Object.keys(regras).filter(k => { const m = regras[k](); setErro(k, m); return m; });
+    $f('oc-aviso').textContent = ruins.length ? (ruins.length === 1 ? 'Falta só um detalhe.' : 'Faltam alguns detalhes. Marcamos os campos abaixo.') : '';
+    if (ruins.length) {
+      track('erro_validacao_orcamento', { campos: ruins.join(',') });
+      const el = alvo[ruins[0]];
+      el.focus({ preventScroll: true });
+      el.closest('.oc-campo').scrollIntoView({ block: 'center' });
+      return;
     }
-    if (conv) {
-      const n = Number(conv);
-      if (!/^\d+$/.test(conv) || n < 1 || n > 5000) { setErro(form.conv, 'Use um número de 1 a 5000.'); ok = false; }
-    }
-    if (!ok) { track('erro_validacao_formulario', { campos: form.querySelectorAll('[aria-invalid=true]').length }); form.querySelector('[aria-invalid=true]')?.focus(); return; }
-    const L = ['Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de solicitar um orçamento.'];
-    L.push('Nome: ' + nome);
-    if (tipo) L.push('Tipo de evento: ' + tipo);
-    if (data) L.push('Data prevista: ' + data.split('-').reverse().join('/')); else if (adef.checked) L.push('Data prevista: ainda não definida');
-    if (conv) L.push('Quantidade de convidados: ' + conv);
-    if (local) L.push('Local: ' + local);
-    L.push('Gostaria de conhecer mais detalhes sobre o rodízio.');
-    window.open(link(L.join('\n')), '_blank', 'noopener');
-    track('redirecionamento_whatsapp', { origem: 'formulario' }); track('envio_solicitacao');
-    orc.close();
+    const tipo = tipoAtual(), outro = outroEl.value.trim(), conv = convEl.value.trim(), obs = obsEl.value.trim();
+    const L = ['Olá! Conheci a Família Siqueira Pizzas pelo site e gostaria de solicitar um orçamento para meu evento.', '',
+      'Nome: ' + nomeEl.value.trim(),
+      'Tipo de evento: ' + (tipo === 'Outro' ? 'Outro evento' + (outro ? ' (' + outro + ')' : '') : tipo),
+      'Data desejada: ' + (adef.checked ? 'a definir' : dataEl.value.split('-').reverse().join('/')),
+      'Quantidade estimada de convidados: ' + (conv ? Number(conv) + (Number(conv) === 1 ? ' pessoa' : ' pessoas') : 'a definir'),
+      'Local: ' + localEl.value.trim()];
+    if (obs) L.push('Informações adicionais: ' + obs);
+    L.push('', 'Gostaria de conhecer melhor os valores e detalhes do rodízio.');
+    const url = link(L.join('\n'));
+    $f('oc-link').href = url;
+    window.open(url, '_blank', 'noopener');
+    track('encaminhamento_whatsapp', { origem: 'formulario' });
+    telaOrc(true);
+    $f('oc-fim').querySelector('h2').focus({ preventScroll: true });
   });
 
-  form.addEventListener('focusin', e => { if (e.target.matches('input,select')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); });
+  form.addEventListener('focusin', e => { if (e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea') && matchMedia('(pointer:coarse)').matches) setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 300); });
 
   // mídias (acervo em data.js)
   const CAT = window.CATEGORIAS || {};
