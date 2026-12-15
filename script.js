@@ -84,7 +84,7 @@
     const v = ehVideo(m);
     const img = v ? `src="${m.poster}"` : `src="img/web/${m.arq}-m.webp" srcset="img/web/${m.arq}-m.webp ${m.wm}w, img/web/${m.arq}-l.webp ${m.w}w" sizes="${sizes}"`;
     return `<button class="slide ${v ? 'e-video' : 'e-foto'}${m.w > m.h ? ' hz' : ''}" type="button" data-id="${m.id}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${v ? 'Assistir ao vídeo' : 'Ampliar a foto'}: ${m.titulo}${v && m.dur ? ', ' + m.dur : ''}">`
-      + `<span class="slide-img"><img ${img} alt="${m.alt}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"${m.pos ? ` style="object-position:${m.pos}"` : ''}>${v ? '<span class="play" aria-hidden="true"></span>' + (m.dur ? `<span class="dur">${m.dur}</span>` : '') : ''}</span>`
+      + `<span class="slide-img"><img ${img} alt="${m.alt}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" fetchpriority="low"${m.pos ? ` style="object-position:${m.pos}"` : ''}>${v ? '<span class="play" aria-hidden="true"></span>' + (m.dur ? `<span class="dur">${m.dur}</span>` : '') : ''}</span>`
       + `<span class="slide-leg"><b>${m.titulo}</b><small>${m.desc}</small></span></button>`;
   };
   const semMidia = el => { el.innerHTML = '<p class="vazio">Em breve, mais registros dos nossos eventos. Veja agora no <a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">Instagram oficial</a>.</p>'; };
@@ -96,7 +96,7 @@
   if (vit) {
     if (!naHome.length) semMidia(vit);
     else {
-      vit.innerHTML = card(naHome[0], '(max-width:859px) 92vw, 340px') + `<div class="vit-resto" id="vit-resto">${naHome.slice(1).map(m => card(m, '(max-width:859px) 44vw, 370px')).join('')}</div>`;
+      vit.innerHTML = card(naHome[0], '(max-width:859px) 92vw, 340px') + `<div class="vit-resto" id="vit-resto">${naHome.slice(1).map(m => card(m, '(max-width:859px) 36vw, 190px')).join('')}</div>`;
       limpaQuebradas(vit);
       const car = document.getElementById('vit-resto'), pontos = document.getElementById('pontos');
       pontos.innerHTML = naHome.slice(1).map(() => '<i></i>').join('');
@@ -125,7 +125,7 @@
         if (reset) { gal.innerHTML = ''; mostrados = 0; }
         const prox = lista.slice(mostrados, mostrados + POR);
         gal.insertAdjacentHTML('beforeend', prox.map(m => card(m, '(max-width:679px) 47vw, (max-width:1023px) 31vw, 270px')).join(''));
-        [...gal.children].slice(mostrados).forEach((el, k) => { el.style.setProperty('--n', Math.min(k, 8)); if (!mostrados && k < 3) el.querySelector('img').loading = 'eager'; });
+        [...gal.children].slice(mostrados).forEach((el, k) => { el.style.setProperty('--n', Math.min(k, 8)); if (!mostrados && k < 3) Object.assign(el.querySelector('img'), { loading: 'eager', fetchPriority: 'auto' }); });
         mostrados += prox.length;
         mais.hidden = mostrados >= lista.length;
         conta.textContent = lista.length + (lista.length === 1 ? ' registro' : ' registros');
@@ -159,12 +159,11 @@
       Object.assign(el, { controls: true, playsInline: true, preload: 'none', poster: m.poster, src: m.src });
       el.setAttribute('playsinline', ''); el.setAttribute('aria-label', m.alt || m.titulo);
       el.style.aspectRatio = m.w + '/' + m.h; el.style.setProperty('--ar', m.w / m.h);
-      el.addEventListener('play', () => track('portfolio_video_reproducao', { id: m.id }), { once: true });
+      el.addEventListener('play', () => track('visualizacao_video', { titulo: m.titulo }), { once: true });
     } else {
       el = document.createElement('img');
       el.src = `img/web/${m.arq}-l.webp`; el.alt = m.alt;
       if (m.w) { el.width = m.w; el.height = m.h; }
-      track('portfolio_foto', { id: m.id || m.arq });
     }
     box.append(el);
     leg.textContent = m.titulo + (m.desc ? ' · ' + m.desc : '');
@@ -176,13 +175,14 @@
     const pf = e.target.closest('.prato-foto');
     if (pf) {
       seq = [...document.querySelectorAll('.prato-foto')].filter(b => !b.closest('[data-cat]').hidden).map(b => ({ tipo: 'foto', arq: b.dataset.arq, titulo: b.dataset.titulo, desc: b.dataset.categoria, alt: b.querySelector('img').alt, el: b }));
-      pos = seq.findIndex(m => m.el === pf); if (pos < 0) return; mostrar(); abrir(lb); return;
+      pos = seq.findIndex(m => m.el === pf); if (pos < 0) return; mostrar(); abrir(lb); track('abertura_galeria', { origem: 'cardapio' }); return;
     }
     const s = e.target.closest('.slide'); if (!s) return;
     seq = s.closest('#galeria') ? lista : naHome;
     pos = seq.findIndex(m => m.id === s.dataset.id);
     if (pos < 0) return;
     s.focus({ preventScroll: true });
+    track('abertura_galeria', { origem: s.closest('#galeria') ? 'eventos' : 'home' });
     mostrar(); abrir(lb);
   });
   lb.querySelector('.lb-prev').addEventListener('click', () => passo(-1));

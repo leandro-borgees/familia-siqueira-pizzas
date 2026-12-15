@@ -31,3 +31,5 @@ Tudo fica em uma lista só, o arquivo `data.js`. A página inicial e a página d
 - `ordem`: posição na galeria, do menor para o maior.
 - `home`: de 1 a 5, coloca a mídia na página inicial (1 = a grande).
 - `publico:false`: tira da galeria sem apagar o arquivo.
+
+A grade do computador fecha sem espaços vazios com 17 mídias. Com outra quantidade, a última linha pode ficar incompleta.
