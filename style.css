@@ -899,8 +899,6 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
   .cd-doces .cd-grande .prato-foto img{aspect-ratio:1/1}
   .cd-doces .sabores{grid-template-columns:1fr}
 }
-.js .cd-lista.rev{opacity:0;transform:translateY(12px);transition:opacity var(--d-entrada) var(--ease),transform var(--d-entrada) var(--ease)}
-.js .cd-lista.rev.vis{opacity:1;transform:none}
 
 .cd-rodizio{padding:clamp(1.8rem,4vw,2.8rem) 0;background:var(--surface-green);color:var(--creme);text-align:center;box-shadow:inset 0 1px 0 var(--border-gold);--foco:var(--ouro)}
 .cd-rodizio h2{margin:0 0 1.1rem;color:var(--creme);font-size:clamp(1.35rem,2.6vw,1.9rem)}
@@ -915,4 +913,5 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .orc-fatos{margin:.45rem 0 0;font-size:.76rem;line-height:1.4;color:#5B564A}
 @media(min-width:860px){.orc-fatos{display:none}}
 .faq p a{color:var(--verde);text-underline-offset:3px}
-@media(prefers-reduced-motion:reduce){.js .cd-lista.rev{opacity:1!important;transform:none!important;transition:none!important}.prato-foto img{transition:none}}
+@media(prefers-reduced-motion:reduce){.prato-foto img{transition:none}}
+@media(max-height:700px){.seletor{position:static}.cd-cat{scroll-margin-top:calc(var(--topo-h) + 8px)}}
