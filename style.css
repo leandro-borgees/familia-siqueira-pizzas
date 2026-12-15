@@ -766,10 +766,12 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .fim-wa:hover span{color:var(--ouro);border-bottom-color:var(--ouro)}
 .fim-wa svg,.rodape-links svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ouro);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease)}
 .fim-wa:hover svg,.rodape-links a:hover svg{transform:translateY(-2px)}
-.fim-foto{position:relative;margin:0 0 0 auto;width:min(100%,23.5rem);aspect-ratio:4/5;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 92%,transparent),linear-gradient(transparent,#000 13%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 92%,transparent),linear-gradient(transparent,#000 13%,#000 80%,transparent);mask-composite:intersect}
+.fim{isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:30rem}
+.fim-grade{position:static}
+.fim-foto{position:absolute;z-index:-1;inset:0 0 0 auto;width:64%;margin:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48%);mask-image:linear-gradient(90deg,transparent,#000 48%)}
 .fim-foto picture{display:contents}
-.fim-foto img{display:block;width:100%;height:100%;object-fit:cover}
-.fim-foto::after{content:"";position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(transparent,rgba(23,23,19,.42));pointer-events:none}
+.fim-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.fim-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,23,19,.5),rgba(23,23,19,.12) 60%);pointer-events:none}
 .js .fim .rev .fim-orn path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 750ms var(--ease) 200ms}
 .js .fim .rev.vis .fim-orn path{stroke-dashoffset:0}
 .js .fim-texto.rev{opacity:1;transform:none}
@@ -795,13 +797,13 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .rodape .rodape-c{margin:.8rem auto 0;padding-top:.8rem;border-top:1px solid rgba(245,239,227,.1);font-size:.76rem;color:#9A9180}
 @media(max-width:1099px){.rodape-nav{order:3;width:100%}}
 @media(max-width:859px){
-  .fim{padding:0 0 1.2rem}
-  .fim h2{font-size:1.8rem;margin-bottom:.6rem}
+  .fim{padding:2.6rem 0 2rem;min-height:0}
+  .fim h2{font-size:1.9rem;margin-bottom:.6rem}
   .fim .eyebrow{margin-bottom:.45rem;font-size:.7rem}
   .fim .fim-desc{font-size:1rem}
-  .fim-grade{grid-template-columns:minmax(0,1fr);gap:.5rem}
-  .fim-foto{order:-1;width:auto;margin:0 calc(50% - 50vw);aspect-ratio:auto;height:clamp(145px,39vw,240px);-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
-  .fim-foto::after{display:none}
+  .fim-grade{grid-template-columns:minmax(0,1fr)}
+  .fim-foto{inset:0;width:auto;-webkit-mask-image:none;mask-image:none}
+  .fim-foto::after{background:linear-gradient(180deg,rgba(23,23,19,.84),rgba(23,23,19,.7) 55%,rgba(23,23,19,.84))}
   .fim-texto{text-align:center}
   .fim-orn,.fim .fim-desc{margin-inline:auto}
   .fim-orn{width:7rem;margin-bottom:.6rem}
