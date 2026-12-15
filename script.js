@@ -26,7 +26,7 @@
   // diálogos
   const travar = on => document.body.classList.toggle('travado', on);
   let acionador = null;
-  const abrir = d => { if (!d.open) { acionador = document.activeElement; d.showModal(); travar(true); } };
+  const abrir = d => { if (!d.open) { acionador = document.activeElement; d.showModal(); travar(true); window.__sincVideos && window.__sincVideos(); } };
   document.querySelectorAll('dialog').forEach(d => {
     d.addEventListener('close', () => { travar(false); d.querySelectorAll('video').forEach(v => v.pause()); if (acionador && document.contains(acionador)) acionador.focus({ preventScroll: true }); });
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -83,7 +83,7 @@
     const pos = m.pos ? ` style="object-position:${m.pos}"` : '';
     const acao = m.tipo === 'video' ? 'Assistir vídeo' : 'Ampliar foto';
     const dur = m.tipo === 'video' && m.dur ? ` <i>· ${m.dur}</i>` : '';
-    return `<button class="slide" type="button" data-i="${m.i}" aria-label="${m.titulo} ${m.cat}${m.tipo === 'video' && m.dur ? ' · ' + m.dur : ''}"><img src="${poster}" alt="${m.alt}" width="640" height="853" loading="lazy" decoding="async"${pos}>${play}<span class="slide-leg"><b>${m.titulo}</b> ${m.cat}${dur}</span></button>`;
+    return `<button class="slide" type="button" data-i="${m.i}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${m.titulo} ${m.cat}${m.tipo === 'video' && m.dur ? ' · ' + m.dur : ''}"><img src="${poster}" alt="${m.alt}" width="640" height="853" loading="lazy" decoding="async"${pos}>${play}<span class="slide-leg"><b>${m.titulo}</b> ${m.cat}${dur}</span></button>`;
   };
   const semMidia = el => { el.innerHTML = '<p class="vazio">Em breve, mais registros dos nossos eventos. Veja agora no <a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">Instagram oficial</a>.</p>'; };
   const limpaQuebradas = el => el.addEventListener('error', e => { if (e.target.tagName === 'IMG') { const sl = e.target.closest('.slide'); if (sl) sl.remove(); } }, true);
@@ -194,28 +194,62 @@
     if (h === 'salgadas' || h === 'doces') seletor.querySelector(`[data-c="${h}"]`).click();
   }
 
-  // vídeo do hero: só se existir em data.js (window.HERO) e a conexão/preferências permitirem
-  const H = window.HERO, hm = document.getElementById('hero-midia');
-  const lento = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
-  if (H && H.video && hm && !lento && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const img = hm.querySelector('img');
+  // ===== vídeo do hero + prévia de eventos: um único gerenciador (nunca dois vídeos ao mesmo tempo) =====
+  const H = window.HERO, hm = document.getElementById('hero-midia'), heroSec = document.querySelector('.hero');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+  const lento = () => navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+  const Q = { hero: null, heroVis: true, heroUser: false, prev: null, prevVis: false };
+  const modalAberto = () => [...document.querySelectorAll('dialog')].some(d => d.open);
+  const tocar = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const sync = () => {
+    const base = !document.hidden && !modalAberto() && !reduz.matches;
+    const h = Q.hero, pv = Q.prev;
+    if (h) { const quer = base && Q.heroVis && !Q.heroUser; if (quer && h.paused) tocar(h); if (!quer && !h.paused) h.pause(); }
+    if (pv) { const quer = base && Q.prevVis && !Q.heroVis; if (quer && pv.paused) tocar(pv); if (!quer && !pv.paused) pv.pause(); }
+  };
+  document.addEventListener('visibilitychange', sync);
+  reduz.addEventListener && reduz.addEventListener('change', sync);
+  window.__sincVideos = sync;
+  document.querySelectorAll('dialog').forEach(d => { d.addEventListener('close', () => setTimeout(sync, 60)); });
+  const ic = on => `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5l11 7-11 7z"/>'}</svg>`;
+
+  if (H && H.video && hm && heroSec && !lento() && !reduz.matches) {
     const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-hidden', 'true');
-    v.poster = H.poster || img.currentSrc;
+    v.className = 'hero-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     const iniciar = () => {
       v.src = H.video; v.preload = 'auto';
-      v.addEventListener('canplay', () => {
+      v.addEventListener('playing', () => {
+        if (heroSec.classList.contains('video-on')) return;
+        heroSec.classList.add('video-on');
         const p = document.createElement('button');
-        p.type = 'button'; p.className = 'hero-pausa'; p.setAttribute('aria-label', 'Pausar vídeo');
-        const ic = on => `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5l11 7-11 7z"/>'}</svg>`;
-        p.innerHTML = ic(true);
-        p.addEventListener('click', () => { const pausado = v.paused; pausado ? v.play() : v.pause(); p.setAttribute('aria-label', pausado ? 'Pausar vídeo' : 'Retomar vídeo'); p.innerHTML = ic(pausado); });
-        hm.append(p); img.style.visibility = 'hidden'; v.play().catch(() => {});
-      }, { once: true });
-      v.addEventListener('error', () => v.remove());
-      hm.prepend(v);
+        p.type = 'button'; p.className = 'hero-pausa'; p.setAttribute('aria-label', 'Pausar movimento do vídeo'); p.innerHTML = ic(true);
+        p.addEventListener('click', () => { Q.heroUser = !Q.heroUser; p.setAttribute('aria-label', Q.heroUser ? 'Retomar movimento do vídeo' : 'Pausar movimento do vídeo'); p.innerHTML = ic(!Q.heroUser); track('hero_video_' + (Q.heroUser ? 'pausa' : 'retoma')); sync(); });
+        heroSec.append(p);
+      });
+      v.addEventListener('error', () => { v.remove(); Q.hero = null; heroSec.classList.remove('video-on'); heroSec.querySelector('.hero-pausa')?.remove(); });
+      hm.append(v); Q.hero = v;
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => { Q.heroVis = es[0].isIntersecting; sync(); }, { threshold: .2 }).observe(heroSec);
+      sync();
     };
-    // carrega depois dos recursos críticos
-    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(iniciar);
+    const quando = () => (window.requestIdleCallback || (f => setTimeout(f, 800)))(iniciar, { timeout: 2500 });
+    document.readyState === 'complete' ? quando() : addEventListener('load', quando, { once: true });
+  }
+
+  // prévia silenciosa do card de vídeo em Nossos eventos (só com o Hero fora da tela)
+  const cardPrev = document.querySelector('#car-eventos .slide[data-preview]');
+  if (cardPrev && !lento() && !reduz.matches && 'IntersectionObserver' in window) {
+    const pv = document.createElement('video');
+    pv.className = 'slide-prev'; pv.muted = true; pv.defaultMuted = true; pv.loop = true; pv.playsInline = true; pv.preload = 'none'; pv.setAttribute('aria-hidden', 'true'); pv.tabIndex = -1;
+    pv.setAttribute('muted', ''); pv.setAttribute('playsinline', '');
+    let pronto = false;
+    pv.addEventListener('playing', () => cardPrev.classList.add('prev-on'));
+    pv.addEventListener('pause', () => cardPrev.classList.remove('prev-on'));
+    pv.addEventListener('error', () => { pv.remove(); Q.prev = null; });
+    new IntersectionObserver(es => {
+      Q.prevVis = es[0].isIntersecting;
+      if (Q.prevVis && !pronto) { pronto = true; pv.src = cardPrev.dataset.preview; pv.preload = 'auto'; cardPrev.prepend(pv); Q.prev = pv; }
+      sync();
+    }, { threshold: .55 }).observe(cardPrev);
   }
 })();

@@ -46,3 +46,11 @@ O site não afirma nada que não esteja confirmado. Falta receber/confirmar:
 **Texto do modal e benefícios:** "Atendimento direto com a família" e "Forno, equipe e estrutura no seu evento" foram escritos por mim a partir do que o site já afirma; confirmar com a família. "Orçamento sem compromisso" também precisa de confirmação.
 **Não feito / depende de material:** vídeo de fundo no encerramento e vídeo do Hero (arquitetura do Hero pronta via `window.HERO`; sem vídeo real não implementei player fictício); fotos do cardápio e do encerramento ainda são as existentes (640–1080 px), pendente tratamento profissional; analytics sem ID.
 **Não testado:** teclado virtual real, aparelho físico, reprodução de vídeo real (só a interface, com item fictício removido), iOS Safari.
+
+## Rodada 4: vídeos reais (15/12)
+**Originais** (preservados, fora do git, em `originais/`): video01-hero-bruto.mp4 (5,7 MB, 18,5 s, 720x1280, tinha tela dividida nos primeiros 5 s e quadros pretos) e video02-eventos-bruto.mp4 (4,7 MB, 21 s, 720x1280, vinheta "Seu EVENTO" até ~3 s e flash branco em ~12,5 s).
+**Gerados** (`video/`, H.264 yuv420p, faststart, sem áudio): hero-pizza.mp4 (5,3 s, 576x1024, 1,1 MB), experiencia-siqueira.mp4 (16,6 s, 720x1280, 3,6 MB), experiencia-preview.mp4 (2,8 s, 360x640, 142 KB); pôster `img/web/experiencia-poster*.webp`.
+**Cortes do Hero** (tempo no original): 10,4–13,45 montagem (presunto, abobrinha, tomate e manjericão), 6,5–7,4 queijo derretido, 8,95–9,95 corte, 15,0–16,15 pizza com avental Siqueira; fusões de 0,2 s e fusão final para loop. Fora de propósito: tela dividida, pretos, vinheta, flash, pizza de banana. Duração 5,3 s (abaixo dos 6–9 s pedidos): o material limpo contínuo não dá mais sem cenas escuras/de marca/banana.
+**Áudio:** removido dos dois (direitos da música não confirmados). Para áudio no vídeo de eventos, confirmar autorização.
+**Pendente:** fotografia definitiva do encerramento (o atual é a foto do corte, provisória); URL original do Instagram dos vídeos (campo opcional não preenchido); legendas (os vídeos não têm fala).
+**Não testado:** Safari/Firefox, aparelho real, conexão lenta simulada (só `saveData` simulado), movimento reduzido real do SO (a lógica checa `prefers-reduced-motion`), gravação em vídeo da navegação.
