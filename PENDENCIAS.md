@@ -54,3 +54,6 @@ O site não afirma nada que não esteja confirmado. Falta receber/confirmar:
 **Áudio:** removido dos dois (direitos da música não confirmados). Para áudio no vídeo de eventos, confirmar autorização.
 **Pendente:** fotografia definitiva do encerramento (o atual é a foto do corte, provisória); URL original do Instagram dos vídeos (campo opcional não preenchido); legendas (os vídeos não têm fala).
 **Não testado:** Safari/Firefox, aparelho real, conexão lenta simulada (só `saveData` simulado), movimento reduzido real do SO (a lógica checa `prefers-reduced-motion`), gravação em vídeo da navegação.
+
+## Ajuste de vídeos (15/12, pedido do dono)
+Hero agora usa o vídeo 02 (cenas sem texto: massa com salaminho, forno abrindo, pizza de presunto, montagem com tomate e manjericão, forno fechando; 5,7 s, 973 KB, sem áudio). Portfólio (Nossos eventos e página de eventos) traz os DOIS vídeos inteiros COM áudio: experiencia-siqueira.mp4 (21 s, 4,3 MB) e preparo-pizzas.mp4 (19 s, 4,5 MB). O áudio só toca depois que a pessoa aperta play no visualizador. **Atenção:** a trilha de música original pode ter direitos de terceiros; o dono pediu o áudio, confirmar o uso fora do Instagram.
