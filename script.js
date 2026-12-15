@@ -83,7 +83,8 @@
     const pos = m.pos ? ` style="object-position:${m.pos}"` : '';
     const acao = m.tipo === 'video' ? 'Assistir vídeo' : 'Ampliar foto';
     const dur = m.tipo === 'video' && m.dur ? ` <i>· ${m.dur}</i>` : '';
-    return `<button class="slide" type="button" data-i="${m.i}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${m.titulo} ${m.cat}${m.tipo === 'video' && m.dur ? ' · ' + m.dur : ''}"><img src="${poster}" alt="${m.alt}" width="640" height="853" loading="lazy" decoding="async"${pos}>${play}<span class="slide-leg"><b>${m.titulo}</b> ${m.cat}${dur}</span></button>`;
+    const hz = m.formato === 'horizontal';
+    return `<button class="slide${hz ? ' hz' : ''}" type="button" data-i="${m.i}"${m.preview ? ` data-preview="${m.preview}"` : ''} aria-label="${m.titulo} ${m.cat}${m.tipo === 'video' && m.dur ? ' · ' + m.dur : ''}"><img src="${poster}" alt="${m.alt}" width="${hz ? 1024 : 640}" height="${hz ? 576 : 853}" loading="lazy" decoding="async"${pos}>${play}<span class="slide-leg"><b>${m.titulo}</b> ${m.cat}${dur}</span></button>`;
   };
   const semMidia = el => { el.innerHTML = '<p class="vazio">Em breve, mais registros dos nossos eventos. Veja agora no <a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">Instagram oficial</a>.</p>'; };
   const limpaQuebradas = el => el.addEventListener('error', e => { if (e.target.tagName === 'IMG') { const sl = e.target.closest('.slide'); if (sl) sl.remove(); } }, true);

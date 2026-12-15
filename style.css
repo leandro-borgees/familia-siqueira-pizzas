@@ -747,3 +747,7 @@ fieldset.campo legend{font:700 .8rem var(--f-texto);letter-spacing:.04em;color:#
 .slide-leg{z-index:2}
 .fecho-bg{object-position:50% 50%}
 @media(max-width:859px){.fecho-bg{object-position:60% 50%;opacity:.7}}
+
+/* mídias horizontais (16:9) na galeria: ocupam 2 colunas e não são cortadas como as verticais */
+.galeria .slide.hz{grid-column:span 2!important;grid-row:span 1!important;aspect-ratio:16/9!important;height:auto!important}
+@media(min-width:860px){.galeria .slide.hz{height:100%!important;aspect-ratio:auto!important}}
