@@ -2,6 +2,7 @@
   const WA = '5511993276865';
   const doc = document.documentElement;
   doc.classList.add('js');
+  document.querySelectorAll('[data-ano]').forEach(e => e.textContent = new Date().getFullYear());
   const link = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
   // Eventos de analytics sem dados pessoais. Só enviam se já existir dataLayer/gtag configurado.
   const track = (nome, extra = {}) => { try { (window.dataLayer = window.dataLayer || []).push({ event: nome, ...extra }); } catch (e) {} };
@@ -17,7 +18,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // revelação ao rolar
-  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.faq-mestre,.carrossel-wrap');
+  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.fim-texto,.fim-foto,.faq-mestre,.carrossel-wrap');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .12 });
     rev.forEach(el => { el.classList.add('rev'); io.observe(el); });
@@ -44,7 +45,7 @@
   form.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => { form.conv.value = b.dataset.conv; setErro(form.conv, ''); form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x === b)); }));
   form.conv.addEventListener('input', () => form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x.dataset.conv === form.conv.value.trim())));
   let tocou = false; form.addEventListener('input', () => { if (!tocou) { tocou = true; track('interacao_formulario'); } }, { once: false });
-  document.querySelectorAll('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
+  document.querySelectorAll('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track, a.dataset.origem ? { origem: a.dataset.origem } : {})));
   const setErro = (el, msg) => { const e = document.getElementById('e-' + el.id.replace('f-', '').replace('conv', 'conv')); if (e) e.textContent = msg; el.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   form.addEventListener('submit', ev => {
     ev.preventDefault();
