@@ -2,7 +2,8 @@
    Foto:  { tipo:'foto',  arq:'nome-do-arquivo-sem-extensao', titulo:'...', cat:'...', alt:'...', pos:'50% 50%', destaque:true }
           (gere img/web/<arq>-m.webp e -l.webp)
    Vídeo: { tipo:'video', src:'video/nome.mp4', poster:'img/web/capa-m.webp', titulo:'...', cat:'...', alt:'...', destaque:true }
-   "destaque" = aparece no carrossel da página inicial. */
+   Campos extras opcionais: dur:'0:18' (duração), formato:'vertical'|'horizontal' (vertical = Reels, abre imersivo), desc:'frase curta', ordem:1 (menor aparece antes; sem ordem, vale a ordem da lista).
+   "destaque" = aparece no carrossel da página inicial (use até 3 vídeos + fotos). */
 /* Vídeo do hero (opcional, 8–12 s, mudo, em loop):
    window.HERO = { video:'video/hero.mp4', poster:'img/web/corte-mussarela-l.webp' };
    Sem isto, o hero usa a foto. */

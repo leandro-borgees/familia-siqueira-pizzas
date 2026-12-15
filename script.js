@@ -8,7 +8,7 @@
 
   document.querySelectorAll('[data-wa]').forEach(a => {
     a.href = link(a.dataset.wa);
-    a.addEventListener('click', () => track('clique_whatsapp'));
+    a.addEventListener('click', () => track('clique_whatsapp', { origem: a.dataset.origem || 'pagina' }));
   });
 
   // cabeçalho
@@ -40,12 +40,15 @@
   const hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
   dataEl.min = hoje.toISOString().slice(0, 10);
   adef.addEventListener('change', () => { dataEl.disabled = adef.checked; if (adef.checked) { dataEl.value = ''; setErro(dataEl, ''); } });
-  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => { track('clique_orcamento'); track('abertura_formulario'); abrir(orc); }));
+  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => { const o = b.dataset.origem || 'pagina'; track('clique_orcamento', { origem: o }); track('abertura_formulario', { origem: o }); abrir(orc); }));
+  form.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => { form.conv.value = b.dataset.conv; setErro(form.conv, ''); form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x === b)); }));
+  form.conv.addEventListener('input', () => form.querySelectorAll('[data-conv]').forEach(x => x.classList.toggle('on', x.dataset.conv === form.conv.value.trim())));
+  let tocou = false; form.addEventListener('input', () => { if (!tocou) { tocou = true; track('interacao_formulario'); } }, { once: false });
   document.querySelectorAll('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
   const setErro = (el, msg) => { const e = document.getElementById('e-' + el.id.replace('f-', '').replace('conv', 'conv')); if (e) e.textContent = msg; el.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   form.addEventListener('submit', ev => {
     ev.preventDefault();
-    const nome = form.nome.value.trim(), conv = form.conv.value.trim(), data = dataEl.value, local = form.local.value.trim(), tipo = form.tipo.value;
+    const nome = form.nome.value.trim(), conv = form.conv.value.trim(), data = dataEl.value, local = form.local.value.trim(), tipo = (form.querySelector('input[name=tipo]:checked') || {}).value || '';
     let ok = true;
     setErro(form.nome, ''); setErro(dataEl, ''); setErro(form.conv, '');
     if (nome.length < 2) { setErro(form.nome, 'Informe seu nome.'); ok = false; }
@@ -57,22 +60,23 @@
       const n = Number(conv);
       if (!/^\d+$/.test(conv) || n < 1 || n > 5000) { setErro(form.conv, 'Use um número de 1 a 5000.'); ok = false; }
     }
-    if (!ok) { form.querySelector('[aria-invalid=true]')?.focus(); return; }
-    const L = ['Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de um orçamento.'];
+    if (!ok) { track('erro_validacao_formulario', { campos: form.querySelectorAll('[aria-invalid=true]').length }); form.querySelector('[aria-invalid=true]')?.focus(); return; }
+    const L = ['Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de solicitar um orçamento.'];
     L.push('Nome: ' + nome);
     if (tipo) L.push('Tipo de evento: ' + tipo);
-    if (data) L.push('Data: ' + data.split('-').reverse().join('/')); else if (adef.checked) L.push('Data: a definir');
-    if (conv) L.push('Convidados: ' + conv);
+    if (data) L.push('Data prevista: ' + data.split('-').reverse().join('/')); else if (adef.checked) L.push('Data prevista: ainda não definida');
+    if (conv) L.push('Quantidade de convidados: ' + conv);
     if (local) L.push('Local: ' + local);
+    L.push('Gostaria de conhecer mais detalhes sobre o rodízio.');
     window.open(link(L.join('\n')), '_blank', 'noopener');
-    track('clique_whatsapp', { origem: 'formulario' }); track('envio_solicitacao');
+    track('redirecionamento_whatsapp', { origem: 'formulario' }); track('envio_solicitacao');
     orc.close();
   });
 
   form.addEventListener('focusin', e => { if (e.target.matches('input,select')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); });
 
   // mídias
-  const M = (window.MIDIAS || []).map((m, i) => ({ ...m, i }));
+  const M = (window.MIDIAS || []).map((m, i) => ({ ...m, i })).sort((a, b) => (a.ordem ?? 1e3 + a.i) - (b.ordem ?? 1e3 + b.i)).map((m, i) => ({ ...m, i }));
   const slide = m => {
     const poster = m.tipo === 'video' ? m.poster : `img/web/${m.arq}-m.webp`;
     const play = m.tipo === 'video' ? '<span class="play" aria-hidden="true"></span>' : '';
@@ -146,12 +150,14 @@
     const m = seq[pos];
     box.querySelectorAll('video').forEach(v => v.pause());
     if (m.tipo === 'video') {
-      box.innerHTML = `<video controls playsinline preload="metadata" poster="${m.poster}" src="${m.src}"></video>`;
+      lb.classList.toggle('lb-vert', m.formato === 'vertical');
+      box.innerHTML = `<video controls playsinline preload="metadata" poster="${m.poster}" aria-label="${m.alt || m.titulo}" src="${m.src}"></video>`;
       track('visualizacao_video', { titulo: m.titulo });
     } else {
+      lb.classList.remove('lb-vert');
       box.innerHTML = `<img src="img/web/${m.arq}-l.webp" alt="${m.alt}">`;
     }
-    leg.textContent = m.titulo + ' · ' + m.cat;
+    leg.textContent = m.titulo + ' · ' + m.cat + (m.desc ? ' — ' + m.desc : '');
     lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = seq.length < 2;
   };
   const passo = d => { pos = (pos + d + seq.length) % seq.length; mostrar(); };

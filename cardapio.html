@@ -35,7 +35,7 @@
     <a href="eventos.html">Eventos</a>
     <a href="cardapio.html" aria-current="page">Cardápio</a>
     <a href="index.html#experiencia">A experiência</a>
-    <button class="btn btn-sm" type="button" data-open-orc>Solicitar orçamento</button>
+    <button class="btn btn-sm" type="button" data-open-orc data-origem="cabecalho">Solicitar orçamento</button>
   </nav>
 </header>
 <main id="conteudo">
@@ -63,12 +63,12 @@
   </div>
   <p class="muted centro">Esta lista pode não incluir todos os sabores. Pergunte pelas outras opções ao pedir o orçamento.</p>
 </div></section>
-<section class="fecho fecho-baixo"><div class="cx fecho-in"><h2>Quer essas pizzas no seu evento?</h2><button class="btn btn-lg btn-seta" type="button" data-open-orc>Solicitar orçamento <span aria-hidden="true">→</span></button></div></section>
+<section class="fecho fecho-baixo"><div class="cx fecho-in"><h2>Quer essas pizzas no seu evento?</h2><button class="btn btn-lg btn-seta" type="button" data-open-orc data-origem="cardapio">Solicitar orçamento <span aria-hidden="true">→</span></button></div></section>
 </main>
 <footer class="rodape">
   <div class="cx rodape-in">
     <a class="rodape-marca" href="index.html"><img src="img/web/logo-circ-112.webp" srcset="img/web/logo-circ-112.webp 1x, img/web/logo-circ-224.webp 2x" alt="" width="48" height="48" loading="lazy"><span><strong>Família Siqueira Pizzas</strong><small>Rodízio artesanal para eventos · Atendemos São Paulo (SP)</small></span></a>
-    <p class="rodape-links"><a data-wa="Olá! Vim pelo site da Família Siqueira Pizzas." href="https://wa.me/5511993276865" target="_blank" rel="noopener">WhatsApp (11) 99327-6865</a><a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">@familiasiqueirapizzas</a></p>
+    <p class="rodape-links"><a data-origem="rodape" data-wa="Olá! Vim pelo site da Família Siqueira Pizzas." href="https://wa.me/5511993276865" target="_blank" rel="noopener">WhatsApp (11) 99327-6865</a><a href="https://www.instagram.com/familiasiqueirapizzas/" target="_blank" rel="noopener">@familiasiqueirapizzas</a></p>
   </div>
   <p class="cx rodape-c">© 2026 Família Siqueira Pizzas · Desde 2024</p>
 </footer>
@@ -76,21 +76,41 @@
   <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
   <a href="eventos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/></svg><span>Eventos</span></a>
   <a href="cardapio.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9L12 21 3 12a9 9 0 0 1 9-9z"/><circle cx="10" cy="10" r="1.3"/><circle cx="14.5" cy="13" r="1.3"/></svg><span>Cardápio</span></a>
-  <button type="button" class="aba-cta" data-open-orc><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Orçamento</span></button>
+  <button type="button" class="aba-cta" data-open-orc data-origem="barra_inferior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Orçamento</span></button>
 </nav>
 <dialog class="modal modal-orc" id="orc" aria-labelledby="orc-t">
-  <form id="form-orc" method="dialog" novalidate>
-    <div class="modal-topo"><h2 id="orc-t">Solicitar orçamento</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
-    <p class="muted">Conte um pouco sobre a sua festa. Ao enviar, abrimos o WhatsApp com os dados prontos; o orçamento é combinado por lá.</p>
-    <div class="campo"><label for="f-nome">Seu nome</label><input id="f-nome" name="nome" autocomplete="name" required aria-describedby="e-nome"><span class="erro" id="e-nome" role="alert"></span></div>
-    <div class="campo"><label for="f-tipo">Tipo de evento</label>
-      <select id="f-tipo" name="tipo"><option value="">Escolha</option><option>Aniversário</option><option>Casamento</option><option>Confraternização de empresa</option><option>Evento de igreja ou comunidade</option><option>Outro</option></select></div>
-    <div class="campo"><label for="f-data">Data prevista</label><input id="f-data" name="data" type="date" aria-describedby="e-data"><label class="check"><input type="checkbox" id="f-adefinir"> Ainda não defini a data</label><span class="erro" id="e-data" role="alert"></span></div>
-    <div class="campo"><label for="f-conv">Quantidade de convidados</label><input id="f-conv" name="conv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ex.: 40" aria-describedby="e-conv"><span class="erro" id="e-conv" role="alert"></span></div>
-    <div class="campo"><label for="f-local">Bairro ou cidade</label><input id="f-local" name="local" autocomplete="address-level2"></div>
-    <div class="modal-acoes"><button class="btn" type="submit">Enviar pelo WhatsApp</button><a class="link-wa" data-wa="Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de um orçamento." href="https://wa.me/5511993276865" target="_blank" rel="noopener">Prefiro falar direto no WhatsApp</a></div>
-    <p class="muted peq">Isto é um pedido de orçamento, não uma reserva confirmada. Não guardamos seus dados.</p>
-  </form>
+  <div class="orc-grade">
+    <aside class="orc-lado" aria-hidden="false">
+      <img class="orc-foto" src="img/web/corte-mussarela-m.webp" alt="" width="640" height="1138" loading="lazy" decoding="async">
+      <div class="orc-lado-in">
+        <img class="orc-logo" src="img/web/logo-circ-112.webp" alt="" width="56" height="56">
+        <svg class="ramo orc-ramo" width="46" height="33" aria-hidden="true"><use href="#ramo"/></svg>
+        <p class="orc-eyebrow">Família Siqueira Pizzas</p>
+        <h2 class="orc-tit">Vamos celebrar <em>juntos?</em></h2>
+        <p class="orc-desc">Uma experiência personalizada para o seu evento.</p>
+        <ul class="orc-bens"><li>Orçamento sem compromisso</li><li>Atendimento direto com a família</li><li>Forno, equipe e estrutura no seu evento</li></ul>
+      </div>
+    </aside>
+    <form id="form-orc" method="dialog" novalidate>
+      <div class="modal-topo"><div><h2 id="orc-t">Conte sobre seu evento</h2><p class="muted orc-sub">Preencha os dados abaixo e converse com nossa equipe pelo WhatsApp.</p></div><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+      <div class="orc-campos">
+        <div class="campo campo-nome"><label for="f-nome">Como podemos chamar você?</label><input id="f-nome" name="nome" autocomplete="given-name" placeholder="Seu nome" required aria-describedby="e-nome"><span class="erro" id="e-nome" role="alert"></span></div>
+        <fieldset class="campo campo-tipo"><legend>Tipo de evento</legend>
+          <div class="chips" role="radiogroup" aria-label="Tipo de evento">
+            <label class="chip"><input type="radio" name="tipo" value="Aniversário"><span>Aniversário</span></label>
+            <label class="chip"><input type="radio" name="tipo" value="Casamento"><span>Casamento</span></label>
+            <label class="chip"><input type="radio" name="tipo" value="Confraternização"><span>Confraternização</span></label>
+            <label class="chip"><input type="radio" name="tipo" value="Evento de igreja ou comunidade"><span>Igreja ou comunidade</span></label>
+            <label class="chip"><input type="radio" name="tipo" value="Outro"><span>Outro</span></label>
+          </div></fieldset>
+        <div class="campo campo-data"><label for="f-data">Data prevista</label><input id="f-data" name="data" type="date" aria-describedby="e-data"><label class="check"><input type="checkbox" id="f-adefinir"> Ainda não defini a data</label><span class="erro" id="e-data" role="alert"></span></div>
+        <div class="campo campo-conv"><label for="f-conv">Quantidade de convidados</label><input id="f-conv" name="conv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ex.: 40" aria-describedby="e-conv"><div class="atalhos" aria-label="Atalhos de quantidade"><button type="button" data-conv="30">30</button><button type="button" data-conv="50">50</button><button type="button" data-conv="80">80</button><button type="button" data-conv="100">100</button></div><span class="erro" id="e-conv" role="alert"></span></div>
+        <div class="campo campo-local"><label for="f-local">Onde será seu evento?</label><input id="f-local" name="local" autocomplete="address-level2" placeholder="Bairro ou cidade"></div>
+      </div>
+      <div class="modal-acoes"><button class="btn btn-wa" type="submit"><svg class="ic-wa" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 14.96l-.3-.19-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.5.07-.76.35-.26.28-1 .98-1 2.4s1.03 2.78 1.17 2.97c.14.2 2 3.2 4.95 4.36 2.45.96 2.95.77 3.48.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.27.17-1.39-.07-.12-.26-.2-.55-.34-.29-.14-1.7-.84-1.96-.94-.27-.1-.46-.14-.65.14-.2.29-.75.94-.92 1.13-.17.2-.34.22-.63.07-.29-.14-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.59.13-.13.29-.34.43-.51.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.15-.65-1.57-.9-2.15-.23-.56-.47-.48-.65-.49h-.55Z"/></svg><span>Solicitar orçamento pelo WhatsApp</span></button></div>
+      <div class="orc-rodape"><p class="muted peq">Você será direcionado ao WhatsApp para conversar com nossa equipe. É um pedido de orçamento, não uma reserva confirmada.</p><a class="link-wa" data-wa="Olá! Vim pelo site da Família Siqueira Pizzas e gostaria de um orçamento." data-origem="orcamento_direto" href="https://wa.me/5511993276865" target="_blank" rel="noopener">Prefiro falar direto no WhatsApp</a></div>
+    </form>
+  </div>
 </dialog>
 <dialog class="modal modal-lb" id="lb" aria-label="Visualizador de mídia">
   <button class="fechar fechar-lb" type="button" data-fechar aria-label="Fechar visualizador">×</button>
