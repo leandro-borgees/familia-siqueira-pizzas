@@ -17,7 +17,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // revelação ao rolar
-  const rev = document.querySelectorAll('.bloco-cab,.passos,.familia-prova,.duas,.pratos,.fecho-in');
+  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.faq-mestre,.carrossel-wrap');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .12 });
     rev.forEach(el => { el.classList.add('rev'); io.observe(el); });
@@ -40,7 +40,8 @@
   const hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
   dataEl.min = hoje.toISOString().slice(0, 10);
   adef.addEventListener('change', () => { dataEl.disabled = adef.checked; if (adef.checked) { dataEl.value = ''; setErro(dataEl, ''); } });
-  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => { track('clique_orcamento'); abrir(orc); }));
+  document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => { track('clique_orcamento'); track('abertura_formulario'); abrir(orc); }));
+  document.querySelectorAll('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
   const setErro = (el, msg) => { const e = document.getElementById('e-' + el.id.replace('f-', '').replace('conv', 'conv')); if (e) e.textContent = msg; el.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   form.addEventListener('submit', ev => {
     ev.preventDefault();
@@ -64,7 +65,7 @@
     if (conv) L.push('Convidados: ' + conv);
     if (local) L.push('Local: ' + local);
     window.open(link(L.join('\n')), '_blank', 'noopener');
-    track('clique_whatsapp', { origem: 'formulario' });
+    track('clique_whatsapp', { origem: 'formulario' }); track('envio_solicitacao');
     orc.close();
   });
 

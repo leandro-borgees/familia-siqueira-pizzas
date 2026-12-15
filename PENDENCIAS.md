@@ -32,3 +32,11 @@ O site não afirma nada que não esteja confirmado. Falta receber/confirmar:
 - Foto nova (`img/pizza-hero-original.jpg`, 1672×941, enviada pelo cliente) em AVIF e WebP (`img/web/hero-d-*`, `hero-m-*`). Original preservado; sem filtro de cor.
 - Cabeçalho flutuante (pílula) em todas as páginas; faixa verde com descrições curtas só no desktop.
 - Não testado: movimento reduzido reproduzido de fato, aparelho real, rede lenta, vídeo do hero (sem arquivo).
+
+## Aprimoramento global da vitrine (15/12)
+**Informações comerciais ainda pendentes (nada foi inventado):** o que está incluso, duração do rodízio, mínimo de convidados, região exata de atendimento, exigências do espaço, valores. As respostas do FAQ dizem "combinado no orçamento".
+**Depoimento:** único, vindo de comentário público no Instagram (ago/2025). Confirmar autorização da pessoa antes da publicação definitiva.
+**Fotos que precisam de tratamento profissional:** todas as fotos do cardápio e dos eventos têm 640–720 px e iluminações diferentes (não padronizei cor para não alterar os produtos). `queijo-tomate-cereja`, `portuguesa` e `chocolate` são as mais escuras/fechadas. Pedir originais em alta resolução.
+**Materiais reais a produzir:** vídeos curtos (montagem da estrutura, forno, equipe servindo, convidados), foto da estrutura montada em evento, foto da equipe trabalhando de dia, ingredientes. Ao chegar, basta acrescentar itens em `data.js` (filtro Vídeos aparece sozinho).
+**Analytics:** eventos já são enviados ao `dataLayer` (clique_orcamento, abertura_formulario, envio_solicitacao, clique_whatsapp, acesso_cardapio, abertura_galeria, visualizacao_video), mas NÃO há ferramenta de analytics instalada nem ID configurado.
+**Não testado:** aparelho real, teclado virtual, rede lenta, vídeos (não há arquivos), filtros com vídeo, reduzir movimento reproduzido de fato.

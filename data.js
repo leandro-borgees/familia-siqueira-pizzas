@@ -7,11 +7,11 @@
    window.HERO = { video:'video/hero.mp4', poster:'img/web/corte-mussarela-l.webp' };
    Sem isto, o hero usa a foto. */
 window.MIDIAS = [
-  { tipo:'foto', arq:'fatia-rucula-evento', titulo:'Pizza servida no evento', cat:'Pizzas servidas', alt:'Fatia de pizza de rúcula servida em um evento da Família Siqueira', destaque:true },
-  { tipo:'foto', arq:'corte-mussarela', titulo:'Cortada na hora', cat:'Nossa equipe', alt:'Pizzaiolo da Família Siqueira cortando uma pizza de mussarela', destaque:true },
+  { tipo:'foto', arq:'corte-mussarela', titulo:'Cortada na hora', cat:'Equipe em ação', alt:'Pizzaiolo da Família Siqueira cortando uma pizza de mussarela', destaque:true },
   { tipo:'foto', arq:'forno', titulo:'O nosso forno', cat:'Nossa estrutura', alt:'Detalhe do forno usado pela Família Siqueira nos eventos', destaque:true },
-  { tipo:'foto', arq:'queijo-tomate-cereja', titulo:'Pizza preparada na hora', cat:'Pizzas na hora', alt:'Pizza com queijo e tomate cereja antes de ir ao forno', destaque:true },
-  { tipo:'foto', arq:'banana-canela', titulo:'Pizza doce e a equipe', cat:'Nossa equipe', alt:'Integrante da equipe de avental da Família Siqueira segurando pizza doce de banana', pos:'50% 60%' },
+  { tipo:'foto', arq:'fatia-rucula-evento', titulo:'Servida no evento', cat:'Pizzas servidas', alt:'Fatia de pizza de rúcula servida em um evento da Família Siqueira', destaque:true },
+  { tipo:'foto', arq:'queijo-tomate-cereja', titulo:'Preparada na hora', cat:'Preparação', alt:'Pizza com queijo e tomate cereja antes de ir ao forno', destaque:true },
+  { tipo:'foto', arq:'banana-canela', titulo:'Pizza doce e a equipe', cat:'Nossa equipe', alt:'Integrante da equipe de avental da Família Siqueira segurando pizza doce de banana', pos:'50% 60%', destaque:true },
   { tipo:'foto', arq:'chocolate', titulo:'Pizza de chocolate', cat:'Pizzas na hora', alt:'Pizza doce de chocolate com granulado' },
   { tipo:'foto', arq:'portuguesa', titulo:'Pizza portuguesa', cat:'Pizzas na hora', alt:'Pizza portuguesa com ovo e cebola' },
   { tipo:'foto', arq:'rucula-tomate-seco', titulo:'Rúcula e tomate seco', cat:'Pizzas na hora', alt:'Pizza fina de rúcula e tomate seco' }
