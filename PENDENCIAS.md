@@ -94,7 +94,7 @@ Fonte: fotografia do cardápio impresso enviada pelo dono. 16 salgadas + 4 doces
 - Tudo gerado a partir de `originais/` por `revisao/fase07/tratar.py` (cortes, correção de cor por clipe, x264 CRF 23–25, yuv420p tv bt709, faststart). Capas em `img/web/*-capa.webp`, extraídas dos vídeos tratados.
 - Hero: `hero-desktop.mp4` (576x648) e `hero-mobile.mp4` (576x412), 10 s, sem áudio. Só uma versão é baixada. Com economia de dados, 2G ou movimento reduzido nada é baixado até a pessoa tocar no play.
 - Sem estabilização (tremor medido abaixo de 0,5 px) e sem redução de ruído. Sem upscaling.
-- **Áudio:** `experiencia-siqueira` e `preparo-pizzas` (Reels) têm música e saíram sem som, por falta de confirmação de direitos. As versões com som estão no commit 6a3aa10. Os 4 gravados no celular mantêm o som ambiente (não ouvido por mim).
+- **Áudio:** `experiencia-siqueira` e `preparo-pizzas` (Reels) têm música e saíram sem som, por falta de confirmação de direitos. No commit 6a3aa10 estão as versões antigas com som (sem os cortes nem a cor nova). Pôr som nos cortes novos faria a música pular a cada corte. Os 4 gravados no celular mantêm o som ambiente (não ouvido por mim).
 - `corte-tomate` segue fora do portfólio e sem tratamento; um trecho do bruto dele abre o Hero.
 - Para regravar no futuro: uma tomada horizontal (todo o acervo é vertical) e uma da pizza saindo assada do forno.
 - Não testado: Safari, Firefox e aparelho real.
