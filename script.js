@@ -91,7 +91,7 @@
   form.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => { convEl.value = b.dataset.conv; mudou(); }));
   document.querySelectorAll('[data-open-orc]').forEach(b => b.addEventListener('click', () => {
     const o = b.dataset.origem || 'pagina';
-    track('clique_orcamento', { origem: o }); track('abertura_formulario', { origem: o });
+    track('clique_orcamento', { origem: o }); if (window.__viuVideo) track('orcamento_apos_video', { origem: o }); track('abertura_formulario', { origem: o });
     dataEl.min = hojeLocal(); telaOrc(false); abrir(orc);
     $f('orc-t').focus({ preventScroll: true });
     orc.scrollTop = 0; orc.querySelector('.oc-corpo').scrollTop = 0;
@@ -208,13 +208,28 @@
     const m = seq[pos];
     box.querySelectorAll('video').forEach(v => v.pause());
     box.textContent = '';
+    box.classList.remove('carregando');
     let el;
     if (ehVideo(m)) {
       el = document.createElement('video');
       Object.assign(el, { controls: true, playsInline: true, preload: 'none', poster: m.poster, src: m.src });
       el.setAttribute('playsinline', ''); el.setAttribute('aria-label', m.alt || m.titulo);
       el.style.aspectRatio = m.w + '/' + m.h; el.style.setProperty('--ar', m.w / m.h);
-      el.addEventListener('play', () => track('visualizacao_video', { titulo: m.titulo }), { once: true });
+      el.addEventListener('play', () => { window.__viuVideo = true; track('visualizacao_video', { titulo: m.titulo }); }, { once: true });
+      el.addEventListener('ended', () => track('video_completo', { titulo: m.titulo }));
+      const espera = on => box.classList.toggle('carregando', on);
+      el.addEventListener('waiting', () => espera(true));
+      el.addEventListener('play', () => { if (el.readyState < 3) espera(true); });
+      ['playing', 'pause', 'canplay'].forEach(t => el.addEventListener(t, () => espera(false)));
+      el.addEventListener('error', () => {
+        if (!box.contains(el)) return;
+        espera(false); track('video_erro', { onde: 'visualizador' });
+        const av = document.createElement('div');
+        av.className = 'lb-erro'; av.setAttribute('role', 'alert');
+        av.innerHTML = '<p>Não conseguimos carregar este vídeo agora.</p><button type="button">Tentar de novo</button>';
+        av.querySelector('button').addEventListener('click', mostrar);
+        box.replaceChildren(av);
+      });
     } else {
       el = document.createElement('img');
       el.src = `img/web/${m.arq}-l.webp`; el.alt = m.alt;
@@ -267,40 +282,66 @@
   const lento = () => navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
   const Q = { hero: null, heroVis: true, heroUser: false, prev: null, prevVis: false };
   const modalAberto = () => [...document.querySelectorAll('dialog')].some(d => d.open);
-  const tocar = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // play() é assíncrono: se a vontade mudou enquanto ele resolvia, o sync seguinte pausa
+  const tocar = v => {
+    if (v.__tocando) return; v.__tocando = true;
+    const p = v.play();
+    if (p && p.then) p.then(() => { v.__tocando = false; sync(); }, e => { v.__tocando = false; if (e && e.name === 'NotAllowedError' && v === Q.hero) { Q.heroUser = true; pintaPausa(); } });
+    else v.__tocando = false;
+  };
+  let pintaPausa = () => {};
   const sync = () => {
-    const base = !document.hidden && !modalAberto() && !reduz.matches;
+    const livre = !document.hidden && !modalAberto();
+    const base = livre && !reduz.matches;
     const h = Q.hero, pv = Q.prev;
-    if (h) { const quer = base && Q.heroVis && !Q.heroUser; if (quer && h.paused) tocar(h); if (!quer && !h.paused) h.pause(); }
+    if (h) { const quer = livre && (!reduz.matches || (Q.heroManual && Q.heroManual())) && Q.heroVis && !Q.heroUser; if (quer && h.paused) tocar(h); if (!quer && !h.paused) h.pause(); }
     if (pv) { const quer = base && Q.prevVis && !Q.heroVis; if (quer && pv.paused) tocar(pv); if (!quer && !pv.paused) pv.pause(); }
   };
-  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) document.querySelectorAll('#lb video').forEach(x => x.pause()); sync(); });
   reduz.addEventListener && reduz.addEventListener('change', sync);
   window.__sincVideos = sync;
   document.querySelectorAll('dialog').forEach(d => { d.addEventListener('close', () => setTimeout(sync, 60)); });
   const ic = on => `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5l11 7-11 7z"/>'}</svg>`;
 
-  if (H && H.video && hm && heroSec && !lento() && !reduz.matches) {
-    const v = document.createElement('video');
-    v.className = 'hero-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  if (H && H.desktop && hm && heroSec) {
+    // automático só quando não há pedido de menos movimento nem de economia de dados; fora disso, só se a pessoa tocar no play
+    const automatico = !lento() && !reduz.matches;
+    let v = null, manual = false;
+    Q.heroUser = !automatico;
+    const p = document.createElement('button');
+    p.type = 'button'; p.className = 'hero-pausa'; p.hidden = automatico;
+    pintaPausa = () => { p.hidden = false; p.setAttribute('aria-label', Q.heroUser ? 'Reproduzir o vídeo' : 'Pausar o vídeo'); p.innerHTML = ic(!Q.heroUser); };
+    if (!automatico) pintaPausa();
+    heroSec.append(p);
+    const falhou = () => { if (v) v.remove(); v = null; Q.hero = null; Q.heroUser = true; heroSec.classList.remove('video-on'); p.hidden = true; track('video_erro', { onde: 'hero' }); };
     const iniciar = () => {
-      v.src = H.video; v.preload = 'auto';
-      v.addEventListener('playing', () => {
-        if (heroSec.classList.contains('video-on')) return;
-        heroSec.classList.add('video-on');
-        const p = document.createElement('button');
-        p.type = 'button'; p.className = 'hero-pausa'; p.setAttribute('aria-label', 'Pausar movimento do vídeo'); p.innerHTML = ic(true);
-        p.addEventListener('click', () => { Q.heroUser = !Q.heroUser; p.setAttribute('aria-label', Q.heroUser ? 'Retomar movimento do vídeo' : 'Pausar movimento do vídeo'); p.innerHTML = ic(!Q.heroUser); track('hero_video_' + (Q.heroUser ? 'pausa' : 'retoma')); sync(); });
-        heroSec.append(p);
-      });
-      v.addEventListener('error', () => { v.remove(); Q.hero = null; heroSec.classList.remove('video-on'); heroSec.querySelector('.hero-pausa')?.remove(); });
+      if (v) return;
+      v = document.createElement('video');
+      v.className = 'hero-video'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.src = matchMedia('(max-width: 859px)').matches ? H.mobile : H.desktop; // só uma das versões é baixada
+      const revelar = () => { heroSec.classList.add('video-on'); pintaPausa(); };
+      // a foto fica até existir um quadro de vídeo de verdade na tela
+      v.addEventListener('playing', () => { v.requestVideoFrameCallback ? v.requestVideoFrameCallback(revelar) : v.addEventListener('timeupdate', revelar, { once: true }); }, { once: true });
+      v.addEventListener('error', falhou);
       hm.append(v); Q.hero = v;
-      if ('IntersectionObserver' in window) new IntersectionObserver(es => { Q.heroVis = es[0].isIntersecting; sync(); }, { threshold: .2 }).observe(heroSec);
       sync();
     };
-    const quando = () => (window.requestIdleCallback || (f => setTimeout(f, 800)))(iniciar, { timeout: 2500 });
-    document.readyState === 'complete' ? quando() : addEventListener('load', quando, { once: true });
+    p.addEventListener('click', () => {
+      Q.heroUser = !Q.heroUser; pintaPausa();
+      track('hero_video_' + (Q.heroUser ? 'pausa' : 'retoma'));
+      if (!Q.heroUser) { manual = true; iniciar(); if (v) tocar(v); } else { manual = false; }
+      sync();
+    });
+    Q.heroManual = () => manual;
+    // histerese: liga com 35% do Hero visível, desliga abaixo de 15%
+    const ver = r => { Q.heroVis = Q.heroVis ? r >= .15 : r >= .35; sync(); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => ver(es[0].isIntersecting ? es[0].intersectionRatio : 0), { threshold: [0, .15, .35] }).observe(heroSec);
+    else addEventListener('scroll', () => { const b = heroSec.getBoundingClientRect(); ver(Math.max(0, Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height); }, { passive: true });
+    if (automatico) {
+      const quando = () => (window.requestIdleCallback || (f => setTimeout(f, 800)))(iniciar, { timeout: 2500 });
+      document.readyState === 'complete' ? quando() : addEventListener('load', quando, { once: true });
+    }
   }
 
   // prévia silenciosa do card de vídeo em Nossos eventos (só com o Hero fora da tela)
