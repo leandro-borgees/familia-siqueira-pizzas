@@ -98,3 +98,9 @@ Fonte: fotografia do cardápio impresso enviada pelo dono. 16 salgadas + 4 doces
 - `corte-tomate` segue fora do portfólio e sem tratamento; um trecho do bruto dele abre o Hero.
 - Para regravar no futuro: uma tomada horizontal (todo o acervo é vertical) e uma da pizza saindo assada do forno.
 - Não testado: Safari, Firefox e aparelho real.
+
+## Fases 08 e 09 — navegação, animações e consolidação
+- As páginas são geradas por `python tools/build.py` (cabeçalho, barra inferior, rodapé e diálogos ficam lá). Não edite os três HTML à mão.
+- Transição entre páginas usa View Transitions entre documentos; onde o navegador não suporta, a navegação é a normal.
+- Revelações ao rolar são aplicadas só pelo script, em elementos abaixo da tela. Sem JS ou com movimento reduzido, nada fica escondido.
+- Não testado: Safari, Firefox e aparelho real.

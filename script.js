@@ -16,21 +16,49 @@
   });
 
   // cabeçalho
-  const topo = document.getElementById('topo');
-  const onScroll = () => topo.classList.toggle('solido', scrollY > 24);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const porQuadro = fn => { let p = false; return () => { if (p) return; p = true; requestAnimationFrame(() => { p = false; fn(); }); }; };
+  secao('cabecalho', () => {
+    const topo = document.getElementById('topo');
+    // histerese: fica sólido após 32px e só volta a transparente perto do topo
+    let solido = false;
+    const medir = () => { const s = solido ? scrollY > 8 : scrollY > 32; if (s !== solido) topo.classList.toggle('solido', solido = s); };
+    addEventListener('scroll', porQuadro(medir), { passive: true }); medir();
+  });
+  // página ativa (menu e barra inferior), pela rota: ignora parâmetros e trata "/" como index.html
+  secao('rota', () => {
+    const arq = p => p.split('/').pop() || 'index.html';
+    const marcar = () => {
+      const aqui = arq(location.pathname);
+      document.querySelectorAll('.menu a, .abas a').forEach(a => {
+        const u = new URL(a.href);
+        const ativo = arq(u.pathname) === aqui && (!u.hash || u.hash === location.hash);
+        const exp = a.closest('.menu') && location.hash === '#experiencia' && aqui === 'index.html';
+        if (ativo && !(exp && !u.hash)) a.setAttribute('aria-current', u.hash ? 'location' : 'page'); else a.removeAttribute('aria-current');
+      });
+    };
+    addEventListener('hashchange', marcar); marcar();
+  });
 
-  // revelação ao rolar
-  const rev = document.querySelectorAll('.bloco-cab,.familia,.como,.depo-faixa .depo,.duas,.pratos,.fecho-in,.fim-texto,.fim-foto,.faq-mestre,.vitrine');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .12 });
-    rev.forEach(el => { el.classList.add('rev'); io.observe(el); });
-  }
+  // revelação ao rolar: só esconde o que está abaixo da tela e só depois que o observador existe
+  secao('revelacao', () => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const grupos = {
+      'rev-sobe': '.bloco-cab,.cd-lista,.fecho-in',
+      'rev-foto': '.cd-foto',
+      'rev-fade': '.vitrine,.depo-faixa .depo,.faq-mestre,.cd-rodizio .cx',
+      'rev-grupo': '.familia,.como,.duas,.fim-texto,.fim-foto'
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    Object.entries(grupos).forEach(([tipo, sel]) => document.querySelectorAll(sel).forEach(el => {
+      if (el.getBoundingClientRect().top < innerHeight * .94) return;
+      el.classList.add('rev', tipo); io.observe(el);
+    }));
+  });
 
   // diálogos
   const travar = on => document.body.classList.toggle('travado', on);
   let acionador = null;
-  const abrir = d => { if (!d.open) { acionador = document.activeElement; d.showModal(); travar(true); window.__sincVideos && window.__sincVideos(); } };
+  const abrir = d => { if (!d.open) { document.querySelectorAll('dialog[open]').forEach(o => o.close()); acionador = document.activeElement; d.showModal(); travar(true); window.__sincVideos && window.__sincVideos(); } };
   document.querySelectorAll('dialog').forEach(d => {
     d.addEventListener('close', () => { travar(false); d.querySelectorAll('video').forEach(v => v.pause()); if (acionador && document.contains(acionador)) acionador.focus({ preventScroll: true }); });
     let noFundo = false;
@@ -165,7 +193,7 @@
         const idx = max > 0 ? Math.round(car.scrollLeft / max * (n - 1)) : 0;
         [...pontos.children].forEach((d, k) => d.classList.toggle('on', k === idx));
       };
-      car.addEventListener('scroll', atual, { passive: true }); atual();
+      car.addEventListener('scroll', porQuadro(atual), { passive: true }); atual();
     }
   }
 
@@ -181,10 +209,12 @@
         .filter(o => M.some(o[2]));
       filtro.innerHTML = opcoes.map(([k, nome], n) => `<button type="button" data-f="${k}" aria-pressed="${!n}"${n ? '' : ' class="on"'}>${nome}</button>`).join('');
       filtro.hidden = opcoes.length < 2;
+      const feitos = new Map();
+      const criar = m => { if (!feitos.has(m.id)) { const t = document.createElement('template'); t.innerHTML = card(m, '(max-width:679px) 47vw, (max-width:1023px) 31vw, 270px'); feitos.set(m.id, t.content.firstElementChild); } return feitos.get(m.id); };
       const render = reset => {
-        if (reset) { gal.innerHTML = ''; mostrados = 0; }
+        if (reset) mostrados = 0;
         const prox = lista.slice(mostrados, mostrados + POR);
-        gal.insertAdjacentHTML('beforeend', prox.map(m => card(m, '(max-width:679px) 47vw, (max-width:1023px) 31vw, 270px')).join(''));
+        if (reset) gal.replaceChildren(...prox.map(criar)); else gal.append(...prox.map(criar));
         [...gal.children].slice(mostrados).forEach((el, k) => { el.style.setProperty('--n', Math.min(k, 8)); if (!mostrados && k < 3) Object.assign(el.querySelector('img'), { loading: 'eager', fetchPriority: 'auto' }); });
         mostrados += prox.length;
         mais.hidden = mostrados >= lista.length;
@@ -197,8 +227,9 @@
         const op = opcoes.find(o => o[0] === b.dataset.f);
         lista = M.filter(op[2]);
         gal.classList.toggle('todos', op[0] === 'todos');
-        gal.classList.add('anima');
+        gal.classList.remove('anima');
         render(true);
+        void gal.offsetWidth; gal.classList.add('anima');
         track('portfolio_filtro', { filtro: op[0] });
       });
       render(true);
@@ -281,7 +312,7 @@
       const atual = fim || doces.getBoundingClientRect().top < innerHeight * .45 ? 'doces' : 'salgadas';
       links.forEach(l => l.dataset.c === atual ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
     };
-    addEventListener('scroll', marcar, { passive: true }); addEventListener('hashchange', marcar); marcar();
+    addEventListener('scroll', porQuadro(marcar), { passive: true }); addEventListener('hashchange', marcar); marcar();
   }
   });
 
