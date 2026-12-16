@@ -7,6 +7,9 @@
   // Eventos de analytics sem dados pessoais. Só enviam se já existir dataLayer/gtag configurado.
   const track = (nome, extra = {}) => { try { (window.dataLayer = window.dataLayer || []).push({ event: nome, ...extra }); } catch (e) {} };
 
+  // cada área inicializa isolada: se uma falhar ou não existir na página, as outras continuam
+  const secao = (nome, fn) => { try { fn(); } catch (e) { console.error('[' + nome + ']', e); } };
+
   document.querySelectorAll('[data-wa]').forEach(a => {
     a.href = link(a.dataset.wa);
     a.addEventListener('click', () => track('clique_whatsapp', { origem: a.dataset.origem || 'pagina' }));
@@ -36,6 +39,7 @@
     d.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => d.close()));
   });
 
+  secao('orcamento', () => {
   // orçamento (um único formulário, igual em todas as páginas)
   const orc = document.getElementById('orc');
   const form = document.getElementById('form-orc');
@@ -130,6 +134,7 @@
   });
 
   form.addEventListener('focusin', e => { if (e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea') && matchMedia('(pointer:coarse)').matches) setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 300); });
+  });
 
   // mídias (acervo em data.js)
   const CAT = window.CATEGORIAS || {};
@@ -201,6 +206,7 @@
     }
   }
 
+  secao('visualizador', () => {
   // visualizador (fotos e vídeos; também usado pelo cardápio)
   const lb = document.getElementById('lb'), box = document.getElementById('lb-midia'), leg = document.getElementById('lb-leg'), posEl = document.getElementById('lb-pos');
   let seq = [], pos = 0;
@@ -263,7 +269,9 @@
   let x0 = null, y0 = 0;
   lb.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !e.target.closest('video,button') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
   lb.addEventListener('touchend', e => { if (x0 === null || seq.length < 2) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) passo(dx < 0 ? 1 : -1); x0 = null; });
+  });
 
+  secao('cardapio', () => {
   // cardápio: os links de categoria são âncoras; aqui só marcamos qual está à vista
   const seletor = document.getElementById('seletor');
   if (seletor) {
@@ -275,7 +283,9 @@
     };
     addEventListener('scroll', marcar, { passive: true }); addEventListener('hashchange', marcar); marcar();
   }
+  });
 
+  secao('audiovisual', () => {
   // ===== vídeo do hero + prévia de eventos: um único gerenciador (nunca dois vídeos ao mesmo tempo) =====
   const H = window.HERO, hm = document.getElementById('hero-midia'), heroSec = document.querySelector('.hero');
   const reduz = matchMedia('(prefers-reduced-motion: reduce)');
@@ -360,4 +370,7 @@
       sync();
     }, { threshold: .55 }).observe(cardPrev);
   }
+  });
+
+
 })();
